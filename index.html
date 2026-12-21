@@ -370,6 +370,7 @@
           <span class="text-xs font-bold text-emerald-700 mr-1">Filter:</span>
           <button type="button" onclick="setDailyFilter('all')" data-dfilter="all" class="dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition">Semua Hari</button>
           <button type="button" onclick="setDailyFilter('Masuk')" data-dfilter="Masuk" class="dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition">Masuk</button>
+          <button type="button" onclick="setDailyFilter('remote')" data-dfilter="remote" class="dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition">WFH / WFA</button>
           <button type="button" onclick="setDailyFilter('empty')" data-dfilter="empty" class="dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition">Belum Diisi</button>
           <button type="button" onclick="setDailyFilter('leave')" data-dfilter="leave" class="dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition">Sakit/Ijin/Cuti/Libur</button>
         </div>
@@ -497,17 +498,19 @@
           </div>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm border-collapse min-w-[940px]">
+          <table class="w-full text-sm border-collapse min-w-[1040px]">
             <thead>
               <tr class="bg-emerald-600 text-white text-left">
                 <th class="py-3 px-4 font-display font-semibold">No &amp; Nama</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-center">Masuk</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-center">Sakit</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-center">Ijin</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-center">Cuti</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-center">Libur</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-center">Tupoksi</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-center">Bukti</th>
+                <th class="py-3 px-2 font-display font-semibold text-center">Masuk</th>
+                <th class="py-3 px-2 font-display font-semibold text-center">WFH</th>
+                <th class="py-3 px-2 font-display font-semibold text-center">WFA</th>
+                <th class="py-3 px-2 font-display font-semibold text-center">Sakit</th>
+                <th class="py-3 px-2 font-display font-semibold text-center">Ijin</th>
+                <th class="py-3 px-2 font-display font-semibold text-center">Cuti</th>
+                <th class="py-3 px-2 font-display font-semibold text-center">Libur</th>
+                <th class="py-3 px-2 font-display font-semibold text-center">Tupoksi</th>
+                <th class="py-3 px-2 font-display font-semibold text-center">Bukti</th>
                 <th class="py-3 px-3 font-display font-semibold text-center">Total Jam</th>
                 <th class="py-3 px-3 font-display font-semibold text-center">Status</th>
                 <th class="py-3 px-3 font-display font-semibold text-center">Aksi</th>
@@ -591,7 +594,7 @@
         <!-- Status Selector -->
         <div>
           <label class="block text-xs font-bold text-emerald-800 mb-2">Status Kehadiran</label>
-          <div class="grid grid-cols-5 gap-1.5" id="dayModalStatusButtons"></div>
+          <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5" id="dayModalStatusButtons"></div>
         </div>
 
         <!-- Jam Kerja -->
@@ -801,13 +804,26 @@
       '2027-12-25': 'Hari Natal',
     };
 
-    const STATUS_LIST = ['Masuk', 'Sakit', 'Ijin', 'Cuti', 'Libur'];
+    const STATUS_LIST = ['Masuk', 'WFH', 'WFA', 'Sakit', 'Ijin', 'Cuti', 'Libur'];
+    const STATUS_WORK_LIST = ['Masuk', 'WFH', 'WFA'];
     const STATUS_STYLES = {
       'Masuk': {
         emoji: '✅',
         badge: 'bg-emerald-100 text-emerald-800 border-emerald-300',
         activeBtn: 'bg-emerald-500 text-white border-emerald-600 shadow-sm',
         cell: 'bg-emerald-50/70 border-emerald-200',
+      },
+      'WFH': {
+        emoji: '🏠',
+        badge: 'bg-teal-100 text-teal-800 border-teal-300',
+        activeBtn: 'bg-teal-500 text-white border-teal-600 shadow-sm',
+        cell: 'bg-teal-50/75 border-teal-200',
+      },
+      'WFA': {
+        emoji: '☕',
+        badge: 'bg-cyan-100 text-cyan-800 border-cyan-300',
+        activeBtn: 'bg-cyan-500 text-white border-cyan-600 shadow-sm',
+        cell: 'bg-cyan-50/75 border-cyan-200',
       },
       'Sakit': {
         emoji: '🤒',
@@ -1585,7 +1601,11 @@
       } catch (err) {
         console.error('Sync entry failed:', err);
         setCloudIndicator('error', 'Gagal simpan');
-        showToast('Gagal menyimpan ke Supabase (cek koneksi atau izin akun).', 'error');
+        if (String(err?.code || '') === '23514' || /status_check/i.test(String(err?.message || ''))) {
+          showToast('Status WFH/WFA belum aktif di database. Jalankan SQL update constraint status di Supabase.', 'error');
+        } else {
+          showToast('Gagal menyimpan ke Supabase (cek koneksi atau izin akun).', 'error');
+        }
       }
     }
 
@@ -1701,7 +1721,7 @@
     function getMonthStats(personId, monthIndex) {
       const totalDays = daysInMonth(monthIndex);
       let hours = 0;
-      let counts = { Masuk: 0, Sakit: 0, Ijin: 0, Cuti: 0, Libur: 0 };
+      let counts = { Masuk: 0, WFH: 0, WFA: 0, Sakit: 0, Ijin: 0, Cuti: 0, Libur: 0 };
       let tupoksiIntiCount = 0;
       let tupoksiTambahanCount = 0;
       let buktiCount = 0;
@@ -2009,6 +2029,7 @@
     function matchesDailyFilter(entry) {
       if (ui.dailyFilter === 'all') return true;
       if (ui.dailyFilter === 'Masuk') return entry.status === 'Masuk';
+      if (ui.dailyFilter === 'remote') return entry.status === 'WFH' || entry.status === 'WFA';
       if (ui.dailyFilter === 'empty') {
         return !entry.status && !entry.hours && countTaskItems(entry.inti) === 0 && countTaskItems(entry.tambahan) === 0 && !String(entry.bukti_dukung || '').trim();
       }
@@ -2112,11 +2133,21 @@
             </td>
 
             <td class="py-2.5 px-2">
-              <select aria-label="Status ${ds}" ${disAttr} onchange="handleInlineChange('${ds}', 'status', this.value)"
-                class="status-select w-full text-xs font-bold rounded-xl border py-2 pl-2 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition ${editable ? 'cursor-pointer' : disCls} ${stStyle.badge}">
-                <option value="">— Pilih —</option>
-                ${STATUS_LIST.map(s => `<option value="${s}" ${statusKey === s ? 'selected' : ''}>${STATUS_STYLES[s].emoji} ${s}</option>`).join('')}
-              </select>
+              <div class="space-y-1.5">
+                <select aria-label="Status ${ds}" ${disAttr} onchange="handleInlineChange('${ds}', 'status', this.value)"
+                  class="status-select w-full text-xs font-bold rounded-xl border py-2 pl-2 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition ${editable ? 'cursor-pointer' : disCls} ${stStyle.badge}">
+                  <option value="">— Pilih —</option>
+                  ${STATUS_LIST.map(s => `<option value="${s}" ${statusKey === s ? 'selected' : ''}>${STATUS_STYLES[s].emoji} ${s}</option>`).join('')}
+                  ${editable ? '<option value="__CLEAR__">🗑️ Hapus Data</option>' : ''}
+                </select>
+                ${(editable && (statusKey || entry.hours !== '' || countTaskItems(entry.inti) > 0 || countTaskItems(entry.tambahan) > 0 || String(entry.bukti_dukung || '').trim()))
+                  ? `<button type="button" onclick="confirmClearSingleDay('${ds}')" title="Hapus status &amp; data tanggal ini"
+                      class="w-full text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg py-1 transition active:scale-95">
+                      🗑️ Hapus
+                    </button>`
+                  : ''
+                }
+              </div>
             </td>
 
             <td class="py-2.5 px-2">
@@ -2253,17 +2284,43 @@
       renderDailyTable();
     }
 
+    function confirmClearSingleDay(dateStr) {
+      if (!canEditPerson(ui.personId)) return;
+      const cur = getEntry(ui.personId, dateStr);
+      const hasDetails = countTaskItems(cur.inti) > 0 || countTaskItems(cur.tambahan) > 0 || String(cur.bukti_dukung || '').trim();
+      const doClear = () => {
+        setEntry(ui.personId, dateStr, { status: '', hours: '', inti: '', tambahan: '', bukti_dukung: '' }, { immediate: true });
+        renderDailyView();
+        showToast(`Data tanggal ${dateStr} berhasil dihapus.`);
+      };
+      if (hasDetails) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        openConfirmModal(
+          'Hapus Data Hari Ini?',
+          `Status, jam kerja, semua tupoksi, dan link bukti dukung pada tanggal ${d} ${MONTHS[m - 1]} ${y} akan dihapus.`,
+          doClear
+        );
+      } else {
+        doClear();
+      }
+    }
+
     function handleInlineChange(dateStr, field, value) {
       if (!canEditPerson(ui.personId)) return;
       const patch = {};
       if (field === 'status') {
+        if (value === '__CLEAR__') {
+          confirmClearSingleDay(dateStr);
+          renderDailyTable();
+          return;
+        }
         patch.status = value;
         const cur = getEntry(ui.personId, dateStr);
         const taskHasHrs = hasAnyTaskHours(cur);
         if (!taskHasHrs) {
           if (['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(value) && (cur.hours === '' || cur.hours === undefined)) {
             patch.hours = 0;
-          } else if (value === 'Masuk' && (cur.hours === '' || cur.hours === 0)) {
+          } else if (STATUS_WORK_LIST.includes(value) && (cur.hours === '' || cur.hours === 0)) {
             patch.hours = 7.5;
           }
         }
@@ -2572,7 +2629,7 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="11" class="py-10 text-center">
+            <td colspan="13" class="py-10 text-center">
               <div class="text-3xl mb-1.5">🍃</div>
               <div class="text-sm font-bold text-emerald-800">Tidak ada anggota dengan kategori warna ini di bulan ${MONTHS[ui.month]}.</div>
             </td>
@@ -2594,11 +2651,13 @@
                   </div>
                 </div>
               </td>
-              <td class="py-3 px-2.5 text-center font-bold text-emerald-700">${st.counts.Masuk}</td>
-              <td class="py-3 px-2.5 text-center font-bold ${st.counts.Sakit > 0 ? 'text-rose-600' : 'text-emerald-300'}">${st.counts.Sakit}</td>
-              <td class="py-3 px-2.5 text-center font-bold ${st.counts.Ijin > 0 ? 'text-sky-600' : 'text-emerald-300'}">${st.counts.Ijin}</td>
-              <td class="py-3 px-2.5 text-center font-bold ${st.counts.Cuti > 0 ? 'text-violet-600' : 'text-emerald-300'}">${st.counts.Cuti}</td>
-              <td class="py-3 px-2.5 text-center font-bold ${st.counts.Libur > 0 ? 'text-slate-600' : 'text-emerald-300'}">${st.counts.Libur}</td>
+              <td class="py-3 px-2 text-center font-bold text-emerald-700">${st.counts.Masuk}</td>
+              <td class="py-3 px-2 text-center font-bold ${st.counts.WFH > 0 ? 'text-teal-700' : 'text-emerald-300'}">${st.counts.WFH}</td>
+              <td class="py-3 px-2 text-center font-bold ${st.counts.WFA > 0 ? 'text-cyan-700' : 'text-emerald-300'}">${st.counts.WFA}</td>
+              <td class="py-3 px-2 text-center font-bold ${st.counts.Sakit > 0 ? 'text-rose-600' : 'text-emerald-300'}">${st.counts.Sakit}</td>
+              <td class="py-3 px-2 text-center font-bold ${st.counts.Ijin > 0 ? 'text-sky-600' : 'text-emerald-300'}">${st.counts.Ijin}</td>
+              <td class="py-3 px-2 text-center font-bold ${st.counts.Cuti > 0 ? 'text-violet-600' : 'text-emerald-300'}">${st.counts.Cuti}</td>
+              <td class="py-3 px-2 text-center font-bold ${st.counts.Libur > 0 ? 'text-slate-600' : 'text-emerald-300'}">${st.counts.Libur}</td>
               <td class="py-3 px-2.5 text-center">
                 <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full" title="Inti / Tambahan">${st.tupoksiIntiCount} / ${st.tupoksiTambahanCount}</span>
               </td>
@@ -2631,11 +2690,13 @@
       document.getElementById('recapTableFoot').innerHTML = `
         <tr>
           <td class="py-3 px-4 text-emerald-900">Total (${filtered.length} orang)</td>
-          <td class="py-3 px-2.5 text-center text-emerald-800">${sum(r => r.stats.counts.Masuk)}</td>
-          <td class="py-3 px-2.5 text-center text-rose-700">${sum(r => r.stats.counts.Sakit)}</td>
-          <td class="py-3 px-2.5 text-center text-sky-700">${sum(r => r.stats.counts.Ijin)}</td>
-          <td class="py-3 px-2.5 text-center text-violet-700">${sum(r => r.stats.counts.Cuti)}</td>
-          <td class="py-3 px-2.5 text-center text-slate-700">${sum(r => r.stats.counts.Libur)}</td>
+          <td class="py-3 px-2 text-center text-emerald-800">${sum(r => r.stats.counts.Masuk)}</td>
+          <td class="py-3 px-2 text-center text-teal-800">${sum(r => r.stats.counts.WFH)}</td>
+          <td class="py-3 px-2 text-center text-cyan-800">${sum(r => r.stats.counts.WFA)}</td>
+          <td class="py-3 px-2 text-center text-rose-700">${sum(r => r.stats.counts.Sakit)}</td>
+          <td class="py-3 px-2 text-center text-sky-700">${sum(r => r.stats.counts.Ijin)}</td>
+          <td class="py-3 px-2 text-center text-violet-700">${sum(r => r.stats.counts.Cuti)}</td>
+          <td class="py-3 px-2 text-center text-slate-700">${sum(r => r.stats.counts.Libur)}</td>
           <td class="py-3 px-2.5 text-center text-emerald-800">${sum(r => r.stats.tupoksiIntiCount)} / ${sum(r => r.stats.tupoksiTambahanCount)}</td>
           <td class="py-3 px-2.5 text-center text-teal-800">🔗 ${sum(r => r.stats.buktiCount)}</td>
           <td class="py-3 px-3 text-center font-display text-base text-emerald-900">${fmtNum(sum(r => r.stats.hours))} j</td>
@@ -2859,16 +2920,28 @@
             <span>${s}</span>
           </button>
         `;
-      }).join('');
+      }).join('') + (editable ? `
+        <button type="button" onclick="selectModalStatus('__CLEAR__')"
+          title="Hapus status hari ini"
+          class="flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-2xl border-2 text-[11px] font-bold transition active:scale-95 bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100">
+          <span class="text-base leading-none">🗑️</span>
+          <span>Hapus</span>
+        </button>
+      ` : '');
     }
 
     function selectModalStatus(s) {
       if (!canEditPerson(ui.personId)) return;
+      if (s === '__CLEAR__') {
+        ui.modalStatus = '';
+        renderDayModalStatusButtons();
+        return;
+      }
       ui.modalStatus = (ui.modalStatus === s) ? '' : s;
       const hrsEl = document.getElementById('dayModalHours');
       if (['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(ui.modalStatus) && (hrsEl.value === '' || Number(hrsEl.value) === 0)) {
         hrsEl.value = 0;
-      } else if (ui.modalStatus === 'Masuk' && (hrsEl.value === '' || Number(hrsEl.value) === 0)) {
+      } else if (STATUS_WORK_LIST.includes(ui.modalStatus) && (hrsEl.value === '' || Number(hrsEl.value) === 0)) {
         hrsEl.value = 7.5;
       }
       renderDayModalStatusButtons();
@@ -3296,7 +3369,7 @@
       const m = ui.month;
       const rows = [[
         'No', 'Nama', 'Jabatan', 'Bulan', 'Tahun',
-        'Masuk', 'Sakit', 'Ijin', 'Cuti', 'Libur',
+        'Masuk', 'WFH', 'WFA', 'Sakit', 'Ijin', 'Cuti', 'Libur',
         'Jml Tupoksi Inti', 'Jml Tupoksi Tambahan', 'Jml Bukti Dukung',
         'Total Jam', 'Status Target', 'Keterangan Warna'
       ]];
@@ -3305,7 +3378,7 @@
         const st = getMonthStats(p.id, m);
         rows.push([
           p.id, p.name, p.role, MONTHS[m], YEAR,
-          st.counts.Masuk, st.counts.Sakit, st.counts.Ijin, st.counts.Cuti, st.counts.Libur,
+          st.counts.Masuk, st.counts.WFH, st.counts.WFA, st.counts.Sakit, st.counts.Ijin, st.counts.Cuti, st.counts.Libur,
           st.tupoksiIntiCount, st.tupoksiTambahanCount, st.buktiCount,
           st.hours, st.status.label, st.status.colorName
         ]);
