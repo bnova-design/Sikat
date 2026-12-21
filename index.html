@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIKAT - Sistem Informasi Kerja Anggota Terpadu 2027</title>
+  <link rel="icon" type="image/png" href="logo-disbun.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -137,18 +138,9 @@
 <body class="text-emerald-950 min-h-screen antialiased selection:bg-emerald-200 selection:text-emerald-900">
 
   <!-- BOOT LOADING SCREEN -->
-  <div id="bootScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-emerald-50 gap-3 p-4">
-    <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-500 flex items-center justify-center shadow-pill mascot-float ring-4 ring-emerald-100">
-      <svg viewBox="0 0 48 48" class="w-11 h-11" fill="none" aria-hidden="true">
-        <path d="M24 14C24 8 18 5 13 7C13 12 17 16 24 14Z" fill="#d1fae5" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M24 14C24 8 30 5 35 7C35 12 31 16 24 14Z" fill="#a7f3d0" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
-        <rect x="9" y="14" width="30" height="25" rx="12" fill="#ffffff" stroke="#065f46" stroke-width="2.2"/>
-        <ellipse cx="16.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.8"/>
-        <ellipse cx="31.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.8"/>
-        <circle cx="18.5" cy="24" r="2.1" fill="#064e3b"/>
-        <circle cx="29.5" cy="24" r="2.1" fill="#064e3b"/>
-        <path d="M20.5 29.5C22 32 26 32 27.5 29.5" stroke="#064e3b" stroke-width="2" stroke-linecap="round"/>
-      </svg>
+  <div id="bootScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-emerald-50 gap-4 p-4">
+    <div class="bg-white px-6 py-4 rounded-3xl shadow-soft border-2 border-emerald-100 mascot-float">
+      <img src="logo-disbun.png" alt="Logo DISBUN KALTIM" class="h-14 sm:h-16 w-auto object-contain" />
     </div>
     <p class="font-display font-semibold text-emerald-700 text-base animate-pulse">Menghubungkan ke SIKAT Cloud...</p>
   </div>
@@ -157,19 +149,8 @@
   <div id="loginScreen" class="hidden min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white/95 rounded-3xl shadow-2xl border-2 border-emerald-200 overflow-hidden animate-pop">
       <div class="bg-gradient-to-br from-emerald-500 via-emerald-500 to-teal-500 px-6 pt-7 pb-6 text-center text-white relative">
-        <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg ring-4 ring-white/30 mascot-float mb-3">
-          <svg viewBox="0 0 48 48" class="w-14 h-14" fill="none" aria-hidden="true">
-            <path d="M24 14C24 8 18 5 13 7C13 12 17 16 24 14Z" fill="#d1fae5" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M24 14C24 8 30 5 35 7C35 12 31 16 24 14Z" fill="#a7f3d0" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
-            <rect x="9" y="14" width="30" height="25" rx="12" fill="#ffffff" stroke="#065f46" stroke-width="2.2"/>
-            <ellipse cx="16.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.85"/>
-            <ellipse cx="31.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.85"/>
-            <circle cx="18.5" cy="24" r="2.1" fill="#064e3b"/>
-            <circle cx="29.5" cy="24" r="2.1" fill="#064e3b"/>
-            <circle cx="19.2" cy="23.2" r="0.7" fill="#fff"/>
-            <circle cx="30.2" cy="23.2" r="0.7" fill="#fff"/>
-            <path d="M20.5 29.5C22 32 26 32 27.5 29.5" stroke="#064e3b" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+        <div class="inline-flex items-center justify-center bg-white/95 px-5 py-3 rounded-2xl shadow-lg ring-4 ring-white/25 mascot-float mb-4">
+          <img src="logo-disbun.png" alt="Logo DISBUN KALTIM" class="h-12 sm:h-14 w-auto object-contain" />
         </div>
         <div class="flex items-center justify-center gap-2">
           <h1 class="font-display font-bold text-3xl tracking-tight">SIKAT</h1>
@@ -222,29 +203,11 @@
   <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 border-b border-emerald-200/80 shadow-sm no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand + Cute Mascot -->
+        <!-- Brand + Logo DISBUN KALTIM -->
         <div class="flex items-center gap-3">
-          <button type="button" onclick="switchView('daily')" class="flex items-center gap-2.5 group text-left">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-500 flex items-center justify-center shadow-pill mascot-float shrink-0 ring-2 ring-emerald-100">
-              <!-- Cute Sprout Mascot SVG -->
-              <svg viewBox="0 0 48 48" class="w-8 h-8" fill="none" aria-hidden="true">
-                <!-- Sprout leaves -->
-                <path d="M24 14C24 8 18 5 13 7C13 12 17 16 24 14Z" fill="#d1fae5" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
-                <path d="M24 14C24 8 30 5 35 7C35 12 31 16 24 14Z" fill="#a7f3d0" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
-                <!-- Face body -->
-                <rect x="9" y="14" width="30" height="25" rx="12" fill="#ffffff" stroke="#065f46" stroke-width="2.2"/>
-                <!-- Cute rosy cheeks -->
-                <ellipse cx="16.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.8"/>
-                <ellipse cx="31.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.8"/>
-                <!-- Happy eyes -->
-                <circle cx="18.5" cy="24" r="2.1" fill="#064e3b"/>
-                <circle cx="29.5" cy="24" r="2.1" fill="#064e3b"/>
-                <circle cx="19.2" cy="23.2" r="0.7" fill="#fff"/>
-                <circle cx="30.2" cy="23.2" r="0.7" fill="#fff"/>
-                <!-- Smile -->
-                <path d="M20.5 29.5C22 32 26 32 27.5 29.5" stroke="#064e3b" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </div>
+          <button type="button" onclick="switchView('daily')" class="flex items-center gap-3 group text-left">
+            <img src="logo-disbun.png" alt="Logo DISBUN KALTIM" class="h-9 sm:h-10 w-auto object-contain shrink-0 transition-transform group-hover:scale-[1.03]" />
+            <div class="hidden sm:block h-8 w-px bg-emerald-200"></div>
             <div>
               <div class="flex items-center gap-2">
                 <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-emerald-700 leading-none">SIKAT</span>
@@ -1063,8 +1026,10 @@
       try {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) {
-          let msg = 'NIP atau password salah. Silakan coba lagi.';
-          if (/network|fetch/i.test(error.message)) {
+          let msg = 'NIP atau password salah. Pastikan akun NIP tersebut sudah dibuat di Supabase Authentication dan passwordnya sesuai.';
+          if (/email not confirmed/i.test(error.message)) {
+            msg = 'Akun belum dikonfirmasi. Di Supabase Authentication → Users, aktifkan / centang "Auto Confirm User" untuk akun ini.';
+          } else if (/network|fetch/i.test(error.message)) {
             msg = 'Tidak dapat terhubung ke server Supabase. Periksa koneksi internet Anda.';
           }
           errBox.textContent = msg;
