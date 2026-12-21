@@ -1189,7 +1189,11 @@
         }
       } catch (err) {
         console.error('Supabase fetch error:', err);
-        showLoginScreen('Gagal memuat tabel database Supabase. Pastikan SQL tabel sikat_team & sikat_entries beserta RLS sudah dijalankan.');
+        const detail = [err?.code, err?.message].filter(Boolean).join(': ');
+        showLoginScreen(
+          'Gagal memuat tabel database Supabase. Pastikan SQL tabel sikat_team & sikat_entries beserta RLS sudah dijalankan.' +
+          (detail ? ` (${detail})` : '')
+        );
       }
     }
 
