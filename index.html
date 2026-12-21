@@ -412,17 +412,21 @@
 
       <!-- Daily Table View -->
       <div id="dailyTableContainer" class="bg-white rounded-3xl shadow-card border border-emerald-100 overflow-hidden">
-        <div class="overflow-x-auto max-h-[70vh] table-sticky">
-          <table class="w-full text-sm border-collapse min-w-[1040px]">
+        <div class="px-4 py-2.5 bg-emerald-50/80 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-emerald-700">
+          <span>💡 Setiap hari tersedia minimal <strong>5 pekerjaan Tupoksi Inti</strong> &amp; <strong>5 Tupoksi Tambahan</strong> — isi jam di samping tiap pekerjaan, maka <strong>Jam Kerja otomatis dijumlahkan</strong>!</span>
+          <span class="text-emerald-600">Klik <strong>+ Tambah</strong> jika lebih dari 5 pekerjaan.</span>
+        </div>
+        <div class="overflow-x-auto max-h-[72vh] table-sticky">
+          <table class="w-full text-sm border-collapse min-w-[1180px]">
             <thead>
               <tr class="bg-emerald-600 text-white text-left">
-                <th class="py-3 px-3.5 font-display font-semibold text-xs sm:text-sm w-40">Tanggal &amp; Hari</th>
-                <th class="py-3 px-2 font-display font-semibold text-xs sm:text-sm w-32">Status</th>
-                <th class="py-3 px-2 font-display font-semibold text-xs sm:text-sm w-32 text-center">Jam Kerja</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm min-w-[190px]">Tupoksi Inti</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm min-w-[160px]">Tupoksi Tambahan</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm min-w-[210px]">Bukti Dukung (e-Kinerja)</th>
-                <th class="py-3 px-2 font-display font-semibold text-xs text-center w-12 no-print">Edit</th>
+                <th class="py-3 px-3 font-display font-semibold text-xs sm:text-sm w-36">Tanggal &amp; Hari</th>
+                <th class="py-3 px-2 font-display font-semibold text-xs sm:text-sm w-28">Status</th>
+                <th class="py-3 px-2 font-display font-semibold text-xs sm:text-sm w-32 text-center">Total Jam<br/><span class="text-[10px] font-sans font-semibold text-emerald-100">(Otomatis)</span></th>
+                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm min-w-[295px]">Tupoksi Inti <span class="text-[10px] font-sans font-semibold text-emerald-100">(Pekerjaan &amp; Jam)</span></th>
+                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm min-w-[295px]">Tupoksi Tambahan <span class="text-[10px] font-sans font-semibold text-emerald-100">(Pekerjaan &amp; Jam)</span></th>
+                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm min-w-[195px]">Bukti Dukung (e-Kinerja)</th>
+                <th class="py-3 px-2 font-display font-semibold text-xs text-center w-11 no-print">Edit</th>
               </tr>
             </thead>
             <tbody id="dailyTableBody" class="divide-y divide-emerald-100"></tbody>
@@ -573,7 +577,7 @@
   <!-- MODAL: DAY EDITOR                     -->
   <!-- ===================================== -->
   <div id="dayModal" onclick="if(event.target===this) closeDayModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-emerald-950/40 backdrop-blur-sm">
-    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border-2 border-emerald-200 overflow-hidden animate-pop">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-2 border-emerald-200 overflow-hidden animate-pop">
       <div class="bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-5 py-4 flex items-center justify-between">
         <div>
           <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-100" id="dayModalPerson"></div>
@@ -593,38 +597,53 @@
         <!-- Jam Kerja -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <label for="dayModalHours" class="text-xs font-bold text-emerald-800">Jam Kerja</label>
-            <span class="text-[11px] font-semibold text-emerald-600">Target bulan: 112,5 – 170 jam</span>
+            <label for="dayModalHours" class="text-xs font-bold text-emerald-800">Total Jam Kerja Hari Ini</label>
+            <span id="dayModalHoursBreakdown" class="text-[11px] font-bold text-emerald-600">Otomatis dari penjumlahan Tupoksi</span>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="stepModalHours(-0.5)" class="w-10 h-10 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-lg active:scale-95 transition">−</button>
+            <button type="button" id="btnModalHoursMinus" onclick="stepModalHours(-0.5)" class="w-10 h-10 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-lg active:scale-95 transition disabled:opacity-40">−</button>
             <input type="number" id="dayModalHours" step="0.5" min="0" max="24"
               class="no-spin flex-1 text-center font-display font-bold text-xl text-emerald-900 bg-emerald-50/70 border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none rounded-2xl py-2" />
-            <button type="button" onclick="stepModalHours(0.5)" class="w-10 h-10 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-lg active:scale-95 transition">+</button>
+            <button type="button" id="btnModalHoursPlus" onclick="stepModalHours(0.5)" class="w-10 h-10 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-lg active:scale-95 transition disabled:opacity-40">+</button>
           </div>
-          <div class="flex flex-wrap gap-1.5 mt-2">
-            <button type="button" onclick="setModalHours(0)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-gray-100 hover:bg-emerald-100 text-gray-700 hover:text-emerald-800 transition">0</button>
-            <button type="button" onclick="setModalHours(4)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">4</button>
-            <button type="button" onclick="setModalHours(7.5)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition">7,5</button>
-            <button type="button" onclick="setModalHours(8)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">8</button>
-            <button type="button" onclick="setModalHours(8.5)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">8,5</button>
-            <button type="button" onclick="setModalHours(9)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">9</button>
-            <button type="button" onclick="setModalHours(10)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">10</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+            <div class="flex flex-wrap gap-1.5" id="dayModalHourPresets">
+              <button type="button" onclick="setModalHours(0)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-gray-100 hover:bg-emerald-100 text-gray-700 hover:text-emerald-800 transition">0</button>
+              <button type="button" onclick="setModalHours(4)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">4</button>
+              <button type="button" onclick="setModalHours(7.5)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition">7,5</button>
+              <button type="button" onclick="setModalHours(8)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">8</button>
+              <button type="button" onclick="setModalHours(8.5)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">8,5</button>
+              <button type="button" onclick="setModalHours(9)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">9</button>
+              <button type="button" onclick="setModalHours(10)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">10</button>
+            </div>
+            <span class="text-[10px] font-semibold text-emerald-600">Target bulan: 112,5 – 170 jam</span>
           </div>
         </div>
 
-        <!-- Tupoksi Inti -->
-        <div>
-          <label for="dayModalInti" class="block text-xs font-bold text-emerald-800 mb-1.5">Tupoksi Inti</label>
-          <textarea id="dayModalInti" rows="3" placeholder="Tuliskan pekerjaan utama / tupoksi inti hari ini..."
-            class="w-full text-sm rounded-2xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none p-3 bg-emerald-50/30 placeholder:text-emerald-400"></textarea>
+        <!-- Tupoksi Inti (5+ Pekerjaan) -->
+        <div class="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-emerald-900">📌 Tupoksi Inti (min. 5 pekerjaan)</span>
+            <span id="dayModalIntiSubtotal" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full">0 jam</span>
+          </div>
+          <div id="dayModalIntiList" class="space-y-1.5"></div>
+          <button type="button" id="btnAddModalInti" onclick="addModalTaskRow('inti')"
+            class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-white hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-xl transition">
+            + Tambah Pekerjaan Inti
+          </button>
         </div>
 
-        <!-- Tupoksi Tambahan -->
-        <div>
-          <label for="dayModalTambahan" class="block text-xs font-bold text-emerald-800 mb-1.5">Tupoksi Tambahan</label>
-          <textarea id="dayModalTambahan" rows="2" placeholder="Tuliskan tugas tambahan (jika ada)..."
-            class="w-full text-sm rounded-2xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none p-3 bg-emerald-50/30 placeholder:text-emerald-400"></textarea>
+        <!-- Tupoksi Tambahan (5+ Pekerjaan) -->
+        <div class="bg-teal-50/45 border border-teal-200 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-teal-900">✨ Tupoksi Tambahan (min. 5 pekerjaan)</span>
+            <span id="dayModalTambahanSubtotal" class="text-[11px] font-bold bg-teal-100 text-teal-800 border border-teal-200 px-2.5 py-0.5 rounded-full">0 jam</span>
+          </div>
+          <div id="dayModalTambahanList" class="space-y-1.5"></div>
+          <button type="button" id="btnAddModalTambahan" onclick="addModalTaskRow('tambahan')"
+            class="text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 rounded-xl transition">
+            + Tambah Pekerjaan Tambahan
+          </button>
         </div>
 
         <!-- Bukti Dukung (Link e-Kinerja) -->
@@ -872,6 +891,9 @@
       recapFilter: 'all',   // 'all' | 'kurang' | 'pas' | 'lebih'
       modalDateStr: null,
       modalStatus: 'Masuk',
+      modalIntiItems: [],
+      modalTambahanItems: [],
+      extraTaskRows: {}, // key: `${personId}|${dateStr}|${field}` -> count
       confirmAction: null,
       teamAvatarDrafts: {},
     };
@@ -908,6 +930,97 @@
     function isWeekend(monthIndex, day) {
       const d = getDayOfWeek(monthIndex, day);
       return d === 0 || d === 6;
+    }
+
+    // =========================================================
+    // MULTI-TASK TUPOKSI HELPERS (min. 5 pekerjaan + auto-sum)
+    // =========================================================
+    const MIN_TASK_ROWS = 5;
+
+    function normalizeTaskHour(val) {
+      if (val === '' || val === null || val === undefined) return '';
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < 0) return '';
+      return Math.min(24, round2(n));
+    }
+
+    function parseTaskItems(raw) {
+      if (Array.isArray(raw)) {
+        return raw.map(it => ({
+          text: String(it?.text ?? ''),
+          hours: normalizeTaskHour(it?.hours),
+        }));
+      }
+      const s = String(raw ?? '').trim();
+      if (!s) return [];
+      if (s.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(s);
+          if (Array.isArray(parsed)) {
+            return parsed.map(it => ({
+              text: String(it?.text ?? ''),
+              hours: normalizeTaskHour(it?.hours),
+            }));
+          }
+        } catch (err) {
+          // Fallback to legacy plain text
+        }
+      }
+      return [{ text: s, hours: '' }];
+    }
+
+    function getPaddedTaskItems(personId, dateStr, field) {
+      const entry = getEntry(personId, dateStr);
+      const items = parseTaskItems(entry[field]);
+      const key = `${personId}|${dateStr}|${field}`;
+      const minRows = Math.max(MIN_TASK_ROWS, ui.extraTaskRows[key] || MIN_TASK_ROWS, items.length);
+      while (items.length < minRows) {
+        items.push({ text: '', hours: '' });
+      }
+      return items;
+    }
+
+    function serializeTaskItems(items) {
+      const cleaned = (items || [])
+        .map(it => ({
+          text: String(it?.text ?? '').trim(),
+          hours: normalizeTaskHour(it?.hours),
+        }))
+        .filter(it => it.text !== '' || (it.hours !== '' && Number(it.hours) > 0));
+      if (cleaned.length === 0) return '';
+      return JSON.stringify(cleaned);
+    }
+
+    function sumTaskHours(raw) {
+      return round2(
+        parseTaskItems(raw).reduce((acc, it) => acc + (Number(it.hours) > 0 ? Number(it.hours) : 0), 0)
+      );
+    }
+
+    function hasAnyTaskHours(entry) {
+      const check = (raw) => parseTaskItems(raw).some(it => it.hours !== '' && Number(it.hours) > 0);
+      return check(entry?.inti) || check(entry?.tambahan);
+    }
+
+    function countTaskItems(raw) {
+      return parseTaskItems(raw).filter(it => String(it.text || '').trim() !== '' || (it.hours !== '' && Number(it.hours) > 0)).length;
+    }
+
+    function formatTasksPlainText(raw) {
+      const items = parseTaskItems(raw).filter(it => String(it.text || '').trim() !== '' || (it.hours !== '' && Number(it.hours) > 0));
+      if (items.length === 0) return '';
+      return items.map((it, i) => {
+        const label = String(it.text || '').trim() || '(Tanpa keterangan)';
+        const h = it.hours !== '' && Number(it.hours) > 0 ? ` (${fmtNum(it.hours)} jam)` : '';
+        return `${i + 1}. ${label}${h}`;
+      }).join(' | ');
+    }
+
+    function formatTasksSummaryShort(raw) {
+      const items = parseTaskItems(raw).filter(it => String(it.text || '').trim() !== '');
+      if (items.length === 0) return '';
+      if (items.length === 1) return items[0].text;
+      return `${items.length} pekerjaan: ${items[0].text}`;
     }
 
     function escapeHtml(str) {
@@ -1606,8 +1719,8 @@
         if (Number.isFinite(h) && h > 0) {
           hours += h;
         }
-        if (String(e.inti || '').trim()) tupoksiIntiCount++;
-        if (String(e.tambahan || '').trim()) tupoksiTambahanCount++;
+        tupoksiIntiCount += countTaskItems(e.inti);
+        tupoksiTambahanCount += countTaskItems(e.tambahan);
         if (String(e.bukti_dukung || '').trim()) buktiCount++;
       }
 
@@ -1897,7 +2010,7 @@
       if (ui.dailyFilter === 'all') return true;
       if (ui.dailyFilter === 'Masuk') return entry.status === 'Masuk';
       if (ui.dailyFilter === 'empty') {
-        return !entry.status && !entry.hours && !String(entry.inti || '').trim() && !String(entry.tambahan || '').trim() && !String(entry.bukti_dukung || '').trim();
+        return !entry.status && !entry.hours && countTaskItems(entry.inti) === 0 && countTaskItems(entry.tambahan) === 0 && !String(entry.bukti_dukung || '').trim();
       }
       if (ui.dailyFilter === 'leave') {
         return ['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(entry.status);
@@ -1923,15 +2036,65 @@
         const holidayName = FIXED_HOLIDAYS[ds] || '';
         const statusKey = entry.status || '';
         const stStyle = STATUS_STYLES[statusKey] || STATUS_STYLES[''];
+        const intiItems = getPaddedTaskItems(ui.personId, ds, 'inti');
+        const tambItems = getPaddedTaskItems(ui.personId, ds, 'tambahan');
+        const intiSub = sumTaskHours(entry.inti);
+        const tambSub = sumTaskHours(entry.tambahan);
+        const taskHasHrs = hasAnyTaskHours(entry);
+        const displayTotal = taskHasHrs ? round2(intiSub + tambSub) : (entry.hours === '' ? '' : entry.hours);
         const rowBg = holidayName
           ? 'bg-rose-50/45'
           : weekend
             ? 'bg-emerald-50/45'
-            : 'bg-white hover:bg-emerald-50/35';
+            : 'bg-white hover:bg-emerald-50/25';
+
+        const renderTaskCell = (field, items, subtotal, accent) => {
+          const isInti = field === 'inti';
+          const numCls = isInti ? 'bg-emerald-100 text-emerald-700' : 'bg-teal-100 text-teal-700';
+          const focusCls = isInti ? 'focus:border-emerald-500 focus:ring-emerald-100' : 'focus:border-teal-500 focus:ring-teal-100';
+          const subBadgeCls = isInti ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-teal-50 text-teal-700 border-teal-200';
+          const addBtnCls = isInti ? 'text-emerald-700 hover:bg-emerald-100 border-emerald-200' : 'text-teal-700 hover:bg-teal-100 border-teal-200';
+          const placeholder = isInti ? 'Pekerjaan inti' : 'Pekerjaan tambahan';
+          return `
+            <div class="space-y-1">
+              ${items.map((it, idx) => `
+                <div class="flex items-center gap-1">
+                  <span class="w-4 h-6 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0 ${numCls}">${idx + 1}</span>
+                  <input type="text" ${disAttr}
+                    value="${escapeHtml(it.text)}"
+                    placeholder="${editable ? `${placeholder} ${idx + 1}...` : '—'}"
+                    aria-label="${placeholder} ${idx + 1} tanggal ${ds}"
+                    oninput="handleTaskItemInput('${ds}', '${field}', ${idx}, 'text', this.value)"
+                    class="flex-1 min-w-0 h-7 text-[11px] rounded-lg border border-emerald-200/80 bg-white/95 focus:bg-white ${focusCls} focus:ring-2 focus:outline-none px-2 placeholder:text-emerald-300 ${disCls}" />
+                  <div class="relative shrink-0 w-[56px]">
+                    <input type="number" ${disAttr} step="0.5" min="0" max="24"
+                      value="${it.hours === '' ? '' : it.hours}"
+                      placeholder="0"
+                      aria-label="Jam ${placeholder} ${idx + 1} tanggal ${ds}"
+                      oninput="handleTaskItemInput('${ds}', '${field}', ${idx}, 'hours', this.value)"
+                      class="no-spin w-full h-7 text-center text-[11px] font-display font-bold rounded-lg border border-emerald-200/90 bg-white/95 focus:bg-white ${focusCls} focus:ring-2 focus:outline-none pr-3 pl-1 text-emerald-900 placeholder:text-emerald-300 ${disCls}" />
+                    <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] font-bold text-emerald-500 pointer-events-none">j</span>
+                  </div>
+                </div>
+              `).join('')}
+              <div class="flex items-center justify-between pt-0.5">
+                <span id="sub-${field}-${ds}" class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${subBadgeCls}">
+                  Subtotal: ${fmtNum(subtotal)} j
+                </span>
+                ${editable ? `
+                  <button type="button" onclick="addInlineTaskRow('${ds}', '${field}')"
+                    class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border transition ${addBtnCls}">
+                    + Tambah
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        };
 
         rows.push(`
           <tr class="${rowBg} transition-colors align-top" data-date="${ds}">
-            <td class="py-2.5 px-3.5">
+            <td class="py-2.5 px-3">
               <div class="flex items-center gap-2">
                 <div class="w-9 h-9 rounded-xl flex flex-col items-center justify-center font-display font-bold text-sm leading-none shrink-0 ${
                   holidayName || weekend
@@ -1948,62 +2111,62 @@
               </div>
             </td>
 
-            <td class="py-2.5 px-2.5">
+            <td class="py-2.5 px-2">
               <select aria-label="Status ${ds}" ${disAttr} onchange="handleInlineChange('${ds}', 'status', this.value)"
-                class="status-select w-full text-xs font-bold rounded-xl border py-2 pl-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition ${editable ? 'cursor-pointer' : disCls} ${stStyle.badge}">
+                class="status-select w-full text-xs font-bold rounded-xl border py-2 pl-2 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition ${editable ? 'cursor-pointer' : disCls} ${stStyle.badge}">
                 <option value="">— Pilih —</option>
                 ${STATUS_LIST.map(s => `<option value="${s}" ${statusKey === s ? 'selected' : ''}>${STATUS_STYLES[s].emoji} ${s}</option>`).join('')}
               </select>
             </td>
 
-            <td class="py-2.5 px-2.5">
-              <div class="flex items-center justify-center gap-1">
-                <button type="button" ${disAttr} onclick="stepInlineHours('${ds}', -0.5)" title="Kurangi 0,5 jam"
-                  class="w-7 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed">−</button>
-                <input type="number" ${disAttr} step="0.5" min="0" max="24" placeholder="0"
-                  aria-label="Jam kerja ${ds}"
-                  id="hrs-${ds}"
-                  value="${entry.hours === '' ? '' : entry.hours}"
-                  oninput="handleInlineChange('${ds}', 'hours', this.value)"
-                  class="no-spin w-16 h-8 text-center font-display font-bold text-sm rounded-xl border border-emerald-200 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 focus:outline-none text-emerald-900 ${disCls}" />
-                <button type="button" ${disAttr} onclick="stepInlineHours('${ds}', 0.5)" title="Tambah 0,5 jam"
-                  class="w-7 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed">+</button>
+            <td class="py-2.5 px-2">
+              <div class="flex flex-col items-center gap-1">
+                <div class="flex items-center justify-center gap-1">
+                  <button type="button" id="hrs-m-${ds}" ${(!editable || taskHasHrs) ? 'disabled' : ''} onclick="stepInlineHours('${ds}', -0.5)" title="${taskHasHrs ? 'Otomatis dihitung dari jam tiap tupoksi' : 'Kurangi 0,5 jam (manual)'}"
+                    class="w-6 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs active:scale-95 transition disabled:opacity-35 disabled:cursor-not-allowed">−</button>
+                  <input type="number" ${!editable ? 'disabled' : ''} ${taskHasHrs ? 'readonly' : ''} step="0.5" min="0" max="24" placeholder="0"
+                    aria-label="Total jam kerja ${ds}"
+                    id="hrs-${ds}"
+                    title="${taskHasHrs ? 'Otomatis dari penjumlahan Tupoksi Inti + Tambahan' : 'Isi manual atau isi jam di tiap tupoksi'}"
+                    value="${displayTotal === '' ? '' : displayTotal}"
+                    oninput="handleInlineChange('${ds}', 'hours', this.value)"
+                    class="no-spin w-14 h-8 text-center font-display font-bold text-sm rounded-xl border-2 ${taskHasHrs ? 'border-emerald-400 bg-emerald-50/70 text-emerald-800' : 'border-emerald-200 bg-white text-emerald-900'} focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 focus:outline-none ${disCls}" />
+                  <button type="button" id="hrs-p-${ds}" ${(!editable || taskHasHrs) ? 'disabled' : ''} onclick="stepInlineHours('${ds}', 0.5)" title="${taskHasHrs ? 'Otomatis dihitung dari jam tiap tupoksi' : 'Tambah 0,5 jam (manual)'}"
+                    class="w-6 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs active:scale-95 transition disabled:opacity-35 disabled:cursor-not-allowed">+</button>
+                </div>
+                <div id="brk-${ds}" class="text-[10px] font-bold text-center leading-tight ${taskHasHrs ? 'text-emerald-700' : 'text-emerald-400'}">
+                  ${taskHasHrs ? `Σ ${fmtNum(intiSub)} + ${fmtNum(tambSub)} j` : 'Isi jam tupoksi'}
+                </div>
               </div>
             </td>
 
-            <td class="py-2.5 px-3">
-              <textarea rows="1" ${disAttr} placeholder="${editable ? 'Tupoksi inti...' : '—'}"
-                aria-label="Tupoksi inti ${ds}"
-                oninput="handleInlineChange('${ds}', 'inti', this.value)"
-                class="auto-field w-full text-xs sm:text-sm rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 py-2 placeholder:text-emerald-300 leading-snug ${disCls}">${escapeHtml(entry.inti)}</textarea>
+            <td class="py-2 px-2">
+              ${renderTaskCell('inti', intiItems, intiSub, 'emerald')}
             </td>
 
-            <td class="py-2.5 px-2.5">
-              <textarea rows="1" ${disAttr} placeholder="${editable ? 'Tupoksi tambahan...' : '—'}"
-                aria-label="Tupoksi tambahan ${ds}"
-                oninput="handleInlineChange('${ds}', 'tambahan', this.value)"
-                class="auto-field w-full text-xs sm:text-sm rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 py-2 placeholder:text-emerald-300 leading-snug ${disCls}">${escapeHtml(entry.tambahan)}</textarea>
+            <td class="py-2 px-2">
+              ${renderTaskCell('tambahan', tambItems, tambSub, 'teal')}
             </td>
 
-            <td class="py-2.5 px-2.5">
+            <td class="py-2.5 px-2">
               <div class="flex items-center gap-1">
                 <input type="text" ${disAttr} placeholder="${editable ? 'https://drive.google.com/...' : '—'}"
                   aria-label="Bukti dukung ${ds}"
                   value="${escapeHtml(entry.bukti_dukung || '')}"
                   oninput="handleInlineChange('${ds}', 'bukti_dukung', this.value)"
-                  class="flex-1 min-w-0 h-9 text-xs rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 placeholder:text-emerald-300 ${disCls}" />
+                  class="flex-1 min-w-0 h-8 text-[11px] rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2 placeholder:text-emerald-300 ${disCls}" />
                 <button type="button" onclick="copyEvidenceLink('${ds}')" title="Copy link untuk e-Kinerja"
-                  class="w-8 h-9 shrink-0 rounded-xl bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition inline-flex items-center justify-center text-xs active:scale-95">
+                  class="w-7 h-8 shrink-0 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition inline-flex items-center justify-center text-xs active:scale-95">
                   📋
                 </button>
                 <button type="button" onclick="openEvidenceLink('${ds}')" title="Buka link di tab baru"
-                  class="w-7 h-9 shrink-0 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 transition inline-flex items-center justify-center text-xs font-bold active:scale-95">
+                  class="w-7 h-8 shrink-0 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 transition inline-flex items-center justify-center text-xs font-bold active:scale-95">
                   ↗
                 </button>
               </div>
             </td>
 
-            <td class="py-2.5 px-2 text-center no-print">
+            <td class="py-2.5 px-1.5 text-center no-print">
               <button type="button" onclick="openDayModal('${ds}')" title="${editable ? 'Buka Editor Detail' : 'Lihat Detail'}"
                 class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-500 hover:text-white text-emerald-700 border border-emerald-200 transition inline-flex items-center justify-center text-xs font-bold">
                 ${editable ? '✎' : '👁'}
@@ -2028,16 +2191,81 @@
       }
     }
 
+    function handleTaskItemInput(dateStr, field, idx, prop, value) {
+      if (!canEditPerson(ui.personId)) return;
+      const cur = getEntry(ui.personId, dateStr);
+      const items = getPaddedTaskItems(ui.personId, dateStr, field);
+      while (items.length <= idx) items.push({ text: '', hours: '' });
+      items[idx][prop] = (prop === 'hours') ? normalizeTaskHour(value) : value;
+
+      const patch = {};
+      patch[field] = serializeTaskItems(items);
+
+      // Compute automatic total hours from both Tupoksi Inti + Tupoksi Tambahan
+      const nextInti = (field === 'inti') ? patch.inti : cur.inti;
+      const nextTamb = (field === 'tambahan') ? patch.tambahan : cur.tambahan;
+      const intiSub = sumTaskHours(nextInti);
+      const tambSub = sumTaskHours(nextTamb);
+      const autoTotal = round2(intiSub + tambSub);
+      const anyTaskHrs = hasAnyTaskHours({ inti: nextInti, tambahan: nextTamb });
+
+      if (prop === 'hours' || anyTaskHrs) {
+        patch.hours = autoTotal;
+        if (!cur.status && autoTotal > 0) {
+          patch.status = 'Masuk';
+        }
+      }
+
+      setEntry(ui.personId, dateStr, patch, { immediate: false });
+
+      // Update live UI counters without re-rendering inputs (keeps focus intact!)
+      const subEl = document.getElementById(`sub-${field}-${dateStr}`);
+      if (subEl) subEl.textContent = `Subtotal: ${fmtNum(field === 'inti' ? intiSub : tambSub)} j`;
+
+      const hrsEl = document.getElementById(`hrs-${dateStr}`);
+      const brkEl = document.getElementById(`brk-${dateStr}`);
+      const mBtn = document.getElementById(`hrs-m-${dateStr}`);
+      const pBtn = document.getElementById(`hrs-p-${dateStr}`);
+      if (prop === 'hours' || anyTaskHrs) {
+        if (hrsEl) {
+          hrsEl.value = autoTotal;
+          hrsEl.readOnly = anyTaskHrs;
+          hrsEl.classList.toggle('border-emerald-400', anyTaskHrs);
+          hrsEl.classList.toggle('bg-emerald-50/70', anyTaskHrs);
+          hrsEl.classList.toggle('text-emerald-800', anyTaskHrs);
+        }
+        if (mBtn) mBtn.disabled = anyTaskHrs;
+        if (pBtn) pBtn.disabled = anyTaskHrs;
+        if (brkEl) {
+          brkEl.textContent = anyTaskHrs ? `Σ ${fmtNum(intiSub)} + ${fmtNum(tambSub)} j` : 'Isi jam tupoksi';
+          brkEl.className = `text-[10px] font-bold text-center leading-tight ${anyTaskHrs ? 'text-emerald-700' : 'text-emerald-400'}`;
+        }
+      }
+      renderPersonPicker();
+      renderPersonHero();
+    }
+
+    function addInlineTaskRow(dateStr, field) {
+      if (!canEditPerson(ui.personId)) return;
+      const key = `${ui.personId}|${dateStr}|${field}`;
+      const currentCount = getPaddedTaskItems(ui.personId, dateStr, field).length;
+      ui.extraTaskRows[key] = currentCount + 1;
+      renderDailyTable();
+    }
+
     function handleInlineChange(dateStr, field, value) {
       if (!canEditPerson(ui.personId)) return;
       const patch = {};
       if (field === 'status') {
         patch.status = value;
         const cur = getEntry(ui.personId, dateStr);
-        if (['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(value) && (cur.hours === '' || cur.hours === undefined)) {
-          patch.hours = 0;
-        } else if (value === 'Masuk' && (cur.hours === '' || cur.hours === 0)) {
-          patch.hours = 7.5;
+        const taskHasHrs = hasAnyTaskHours(cur);
+        if (!taskHasHrs) {
+          if (['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(value) && (cur.hours === '' || cur.hours === undefined)) {
+            patch.hours = 0;
+          } else if (value === 'Masuk' && (cur.hours === '' || cur.hours === 0)) {
+            patch.hours = 7.5;
+          }
         }
         setEntry(ui.personId, dateStr, patch, { immediate: true });
         renderPersonPicker();
@@ -2098,7 +2326,7 @@
             </div>
             <div class="space-y-1">
               ${holidayName ? `<div class="hidden sm:block text-[9px] font-bold text-rose-600 leading-tight truncate" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</div>` : ''}
-              ${entry.inti ? `<div class="hidden sm:block text-[10px] text-emerald-800/80 line-clamp-2 leading-tight">${escapeHtml(entry.inti)}</div>` : ''}
+              ${formatTasksSummaryShort(entry.inti) ? `<div class="hidden sm:block text-[10px] text-emerald-800/80 line-clamp-2 leading-tight">${escapeHtml(formatTasksSummaryShort(entry.inti))}</div>` : ''}
               <div class="flex items-center justify-between gap-1">
                 ${entry.status ? `<span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${stStyle.badge} truncate">${entry.status}</span>` : '<span></span>'}
                 ${hasHours ? `<span class="text-[10px] sm:text-xs font-display font-bold text-emerald-700">${fmtNum(entry.hours)}j</span>` : ''}
@@ -2512,22 +2740,104 @@
       }
 
       const editable = canEditPerson(ui.personId);
+      ui.modalIntiItems = parseTaskItems(entry.inti);
+      while (ui.modalIntiItems.length < MIN_TASK_ROWS) ui.modalIntiItems.push({ text: '', hours: '' });
+      ui.modalTambahanItems = parseTaskItems(entry.tambahan);
+      while (ui.modalTambahanItems.length < MIN_TASK_ROWS) ui.modalTambahanItems.push({ text: '', hours: '' });
+
       document.getElementById('dayModalHours').value = entry.hours === '' ? '' : entry.hours;
       document.getElementById('dayModalHours').disabled = !editable;
-      document.getElementById('dayModalInti').value = entry.inti || '';
-      document.getElementById('dayModalInti').disabled = !editable;
-      document.getElementById('dayModalTambahan').value = entry.tambahan || '';
-      document.getElementById('dayModalTambahan').disabled = !editable;
+      document.getElementById('btnModalHoursMinus').disabled = !editable;
+      document.getElementById('btnModalHoursPlus').disabled = !editable;
+      document.getElementById('dayModalHourPresets').classList.toggle('hidden', !editable);
+      document.getElementById('btnAddModalInti').classList.toggle('hidden', !editable);
+      document.getElementById('btnAddModalTambahan').classList.toggle('hidden', !editable);
       document.getElementById('dayModalBukti').value = entry.bukti_dukung || '';
       document.getElementById('dayModalBukti').disabled = !editable;
       document.getElementById('btnDayModalClear').classList.toggle('hidden', !editable);
       document.getElementById('btnDayModalSave').textContent = editable ? 'Simpan ✓' : 'Tutup';
       renderDayModalStatusButtons();
+      renderModalTaskList('inti');
+      renderModalTaskList('tambahan');
+      updateModalHourTotals();
 
       document.getElementById('btnModalPrevDay').disabled = (dateStr === '2027-01-01');
       document.getElementById('btnModalNextDay').disabled = (dateStr === '2027-12-31');
 
       document.getElementById('dayModal').classList.remove('hidden');
+    }
+
+    function renderModalTaskList(field) {
+      const editable = canEditPerson(ui.personId);
+      const disAttr = editable ? '' : 'disabled';
+      const isInti = field === 'inti';
+      const items = isInti ? ui.modalIntiItems : ui.modalTambahanItems;
+      const box = document.getElementById(isInti ? 'dayModalIntiList' : 'dayModalTambahanList');
+      const numCls = isInti ? 'bg-emerald-100 text-emerald-800' : 'bg-teal-100 text-teal-800';
+      const placeholder = isInti ? 'Pekerjaan inti' : 'Pekerjaan tambahan';
+      box.innerHTML = items.map((it, idx) => `
+        <div class="flex items-center gap-1.5">
+          <span class="w-6 h-8 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 ${numCls}">${idx + 1}</span>
+          <input type="text" ${disAttr}
+            value="${escapeHtml(it.text)}"
+            placeholder="${editable ? `${placeholder} ${idx + 1}...` : '—'}"
+            oninput="handleModalTaskInput('${field}', ${idx}, 'text', this.value)"
+            class="flex-1 min-w-0 h-8 text-xs sm:text-sm rounded-xl border border-emerald-200 bg-white px-2.5 focus:outline-none focus:border-emerald-500 disabled:opacity-75 disabled:cursor-not-allowed" />
+          <div class="relative shrink-0 w-[68px]">
+            <input type="number" ${disAttr} step="0.5" min="0" max="24"
+              value="${it.hours === '' ? '' : it.hours}"
+              placeholder="0"
+              oninput="handleModalTaskInput('${field}', ${idx}, 'hours', this.value)"
+              class="no-spin w-full h-8 text-center text-xs sm:text-sm font-display font-bold rounded-xl border border-emerald-200 bg-white pr-4 pl-1 text-emerald-900 focus:outline-none focus:border-emerald-500 disabled:opacity-75 disabled:cursor-not-allowed" />
+            <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-500 pointer-events-none">j</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleModalTaskInput(field, idx, prop, value) {
+      if (!canEditPerson(ui.personId)) return;
+      const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
+      while (items.length <= idx) items.push({ text: '', hours: '' });
+      items[idx][prop] = (prop === 'hours') ? normalizeTaskHour(value) : value;
+      updateModalHourTotals(prop === 'hours');
+    }
+
+    function addModalTaskRow(field) {
+      if (!canEditPerson(ui.personId)) return;
+      const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
+      items.push({ text: '', hours: '' });
+      renderModalTaskList(field);
+    }
+
+    function updateModalHourTotals(forceAuto = false) {
+      const sumI = round2(ui.modalIntiItems.reduce((a, it) => a + (Number(it.hours) > 0 ? Number(it.hours) : 0), 0));
+      const sumT = round2(ui.modalTambahanItems.reduce((a, it) => a + (Number(it.hours) > 0 ? Number(it.hours) : 0), 0));
+      const total = round2(sumI + sumT);
+      document.getElementById('dayModalIntiSubtotal').textContent = `${fmtNum(sumI)} jam`;
+      document.getElementById('dayModalTambahanSubtotal').textContent = `${fmtNum(sumT)} jam`;
+      const hasHrs = ui.modalIntiItems.some(it => it.hours !== '' && Number(it.hours) > 0)
+        || ui.modalTambahanItems.some(it => it.hours !== '' && Number(it.hours) > 0);
+      const brk = document.getElementById('dayModalHoursBreakdown');
+      const hrsEl = document.getElementById('dayModalHours');
+      const editable = canEditPerson(ui.personId);
+      const lockManual = !editable || hasHrs;
+      hrsEl.readOnly = editable && hasHrs;
+      document.getElementById('btnModalHoursMinus').disabled = lockManual;
+      document.getElementById('btnModalHoursPlus').disabled = lockManual;
+      document.getElementById('dayModalHourPresets').classList.toggle('hidden', lockManual);
+      if (hasHrs || forceAuto) {
+        hrsEl.value = total;
+        if (total > 0 && !ui.modalStatus) {
+          ui.modalStatus = 'Masuk';
+          renderDayModalStatusButtons();
+        }
+        brk.textContent = hasHrs
+          ? `Otomatis: Inti ${fmtNum(sumI)}j + Tambahan ${fmtNum(sumT)}j = ${fmtNum(total)}j`
+          : 'Isi jam di samping tupoksi untuk hitung otomatis';
+      } else {
+        brk.textContent = 'Isi jam di samping tupoksi untuk hitung otomatis';
+      }
     }
 
     function closeDayModal() {
@@ -2587,11 +2897,17 @@
         return;
       }
       const hoursVal = document.getElementById('dayModalHours').value;
+      const serInti = serializeTaskItems(ui.modalIntiItems);
+      const serTamb = serializeTaskItems(ui.modalTambahanItems);
+      const anyTaskHrs = hasAnyTaskHours({ inti: serInti, tambahan: serTamb });
+      const finalHours = anyTaskHrs
+        ? round2(sumTaskHours(serInti) + sumTaskHours(serTamb))
+        : (hoursVal === '' ? '' : Number(hoursVal));
       setEntry(ui.personId, ui.modalDateStr, {
         status: ui.modalStatus,
-        hours: hoursVal === '' ? '' : Number(hoursVal),
-        inti: document.getElementById('dayModalInti').value,
-        tambahan: document.getElementById('dayModalTambahan').value,
+        hours: finalHours,
+        inti: serInti,
+        tambahan: serTamb,
         bukti_dukung: document.getElementById('dayModalBukti').value.trim(),
       }, { immediate: true });
       renderDailyView();
@@ -3004,7 +3320,8 @@
       const totalDays = daysInMonth(m);
       const rows = [[
         'No Anggota', 'Nama', 'Jabatan', 'Tanggal', 'Hari',
-        'Status', 'Jam Kerja', 'Tupoksi Inti', 'Tupoksi Tambahan', 'Bukti Dukung (e-Kinerja)'
+        'Status', 'Jam Tupoksi Inti', 'Jam Tupoksi Tambahan', 'Total Jam Kerja',
+        'Tupoksi Inti', 'Tupoksi Tambahan', 'Bukti Dukung (e-Kinerja)'
       ]];
 
       state.team.forEach(p => {
@@ -3014,7 +3331,9 @@
           const dow = getDayOfWeek(m, d);
           rows.push([
             p.id, p.name, p.role, ds, DAYS_ID[dow],
-            e.status || '', e.hours === '' ? 0 : e.hours, e.inti || '', e.tambahan || '', e.bukti_dukung || ''
+            e.status || '', sumTaskHours(e.inti), sumTaskHours(e.tambahan),
+            e.hours === '' ? 0 : e.hours,
+            formatTasksPlainText(e.inti), formatTasksPlainText(e.tambahan), e.bukti_dukung || ''
           ]);
         }
       });
@@ -3044,7 +3363,8 @@
     function exportAllYearDetailCSV() {
       const rows = [[
         'No Anggota', 'Nama', 'Jabatan', 'Bulan', 'Tanggal', 'Hari',
-        'Status', 'Jam Kerja', 'Tupoksi Inti', 'Tupoksi Tambahan', 'Bukti Dukung (e-Kinerja)'
+        'Status', 'Jam Tupoksi Inti', 'Jam Tupoksi Tambahan', 'Total Jam Kerja',
+        'Tupoksi Inti', 'Tupoksi Tambahan', 'Bukti Dukung (e-Kinerja)'
       ]];
       state.team.forEach(p => {
         for (let m = 0; m < 12; m++) {
@@ -3055,7 +3375,9 @@
             const dow = getDayOfWeek(m, d);
             rows.push([
               p.id, p.name, p.role, MONTHS[m], ds, DAYS_ID[dow],
-              e.status || '', e.hours === '' ? 0 : e.hours, e.inti || '', e.tambahan || '', e.bukti_dukung || ''
+              e.status || '', sumTaskHours(e.inti), sumTaskHours(e.tambahan),
+              e.hours === '' ? 0 : e.hours,
+              formatTasksPlainText(e.inti), formatTasksPlainText(e.tambahan), e.bukti_dukung || ''
             ]);
           }
         }
