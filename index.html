@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -135,6 +136,88 @@
 </head>
 <body class="text-emerald-950 min-h-screen antialiased selection:bg-emerald-200 selection:text-emerald-900">
 
+  <!-- BOOT LOADING SCREEN -->
+  <div id="bootScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-emerald-50 gap-3 p-4">
+    <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-500 flex items-center justify-center shadow-pill mascot-float ring-4 ring-emerald-100">
+      <svg viewBox="0 0 48 48" class="w-11 h-11" fill="none" aria-hidden="true">
+        <path d="M24 14C24 8 18 5 13 7C13 12 17 16 24 14Z" fill="#d1fae5" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M24 14C24 8 30 5 35 7C35 12 31 16 24 14Z" fill="#a7f3d0" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="9" y="14" width="30" height="25" rx="12" fill="#ffffff" stroke="#065f46" stroke-width="2.2"/>
+        <ellipse cx="16.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.8"/>
+        <ellipse cx="31.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.8"/>
+        <circle cx="18.5" cy="24" r="2.1" fill="#064e3b"/>
+        <circle cx="29.5" cy="24" r="2.1" fill="#064e3b"/>
+        <path d="M20.5 29.5C22 32 26 32 27.5 29.5" stroke="#064e3b" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p class="font-display font-semibold text-emerald-700 text-base animate-pulse">Menghubungkan ke SIKAT Cloud...</p>
+  </div>
+
+  <!-- LOGIN SCREEN (NIP + Password) -->
+  <div id="loginScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white/95 rounded-3xl shadow-2xl border-2 border-emerald-200 overflow-hidden animate-pop">
+      <div class="bg-gradient-to-br from-emerald-500 via-emerald-500 to-teal-500 px-6 pt-7 pb-6 text-center text-white relative">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg ring-4 ring-white/30 mascot-float mb-3">
+          <svg viewBox="0 0 48 48" class="w-14 h-14" fill="none" aria-hidden="true">
+            <path d="M24 14C24 8 18 5 13 7C13 12 17 16 24 14Z" fill="#d1fae5" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M24 14C24 8 30 5 35 7C35 12 31 16 24 14Z" fill="#a7f3d0" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="9" y="14" width="30" height="25" rx="12" fill="#ffffff" stroke="#065f46" stroke-width="2.2"/>
+            <ellipse cx="16.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.85"/>
+            <ellipse cx="31.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.85"/>
+            <circle cx="18.5" cy="24" r="2.1" fill="#064e3b"/>
+            <circle cx="29.5" cy="24" r="2.1" fill="#064e3b"/>
+            <circle cx="19.2" cy="23.2" r="0.7" fill="#fff"/>
+            <circle cx="30.2" cy="23.2" r="0.7" fill="#fff"/>
+            <path d="M20.5 29.5C22 32 26 32 27.5 29.5" stroke="#064e3b" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="flex items-center justify-center gap-2">
+          <h1 class="font-display font-bold text-3xl tracking-tight">SIKAT</h1>
+          <span class="text-xs font-bold bg-white/25 px-2.5 py-0.5 rounded-full border border-white/30">2027</span>
+        </div>
+        <p class="text-xs sm:text-sm text-emerald-50 font-medium mt-1">Sistem Informasi Kerja Anggota Terpadu</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div id="loginError" class="hidden text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 px-3.5 py-2.5 rounded-2xl leading-relaxed"></div>
+
+        <div>
+          <label for="loginNip" class="block text-xs font-bold text-emerald-800 mb-1.5">NIP</label>
+          <input type="text" id="loginNip" inputmode="numeric" autocomplete="username" required
+            placeholder="Masukkan NIP Anda (tanpa spasi)"
+            class="w-full text-sm font-semibold text-emerald-950 bg-emerald-50/60 border-2 border-emerald-200 focus:border-emerald-500 focus:bg-white focus:outline-none rounded-2xl px-4 py-3 placeholder:text-emerald-400 transition" />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold text-emerald-800 mb-1.5">Password</label>
+          <div class="relative">
+            <input type="password" id="loginPassword" autocomplete="current-password" required
+              placeholder="Masukkan password"
+              class="w-full text-sm font-semibold text-emerald-950 bg-emerald-50/60 border-2 border-emerald-200 focus:border-emerald-500 focus:bg-white focus:outline-none rounded-2xl px-4 py-3 pr-11 placeholder:text-emerald-400 transition" />
+            <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Tampilkan password"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl hover:bg-emerald-100 text-emerald-600 flex items-center justify-center transition text-sm">
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn"
+          class="w-full font-display font-bold text-base text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 active:scale-[0.98] py-3 rounded-2xl shadow-pill transition flex items-center justify-center gap-2 disabled:opacity-60">
+          <span>Masuk ke SIKAT</span>
+          <span>→</span>
+        </button>
+
+        <p class="text-[11px] text-center text-emerald-600/80 font-medium leading-relaxed pt-1">
+          🌱 Data tersinkronisasi aman lewat <strong>Supabase Cloud</strong>.<br/>
+          Setelah login pertama, Anda dapat mengganti password di menu <strong>Tim &amp; Data</strong>.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP SHELL (shown after login) -->
+  <div id="appShell" class="hidden">
+
   <!-- TOP HEADER -->
   <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 border-b border-emerald-200/80 shadow-sm no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
@@ -188,16 +271,27 @@
         </div>
 
         <!-- Right Controls -->
-        <div class="flex items-center gap-2 order-2 sm:order-3">
-          <span id="saveIndicator" class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-full">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 order-2 sm:order-3">
+          <span id="saveIndicator" class="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-full">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Tersimpan
+            Cloud ✓
           </span>
+
+          <button type="button" onclick="refreshFromCloud()" title="Muat Ulang Data Terbaru dari Cloud"
+            class="inline-flex items-center justify-center w-9 h-9 text-sm font-bold text-emerald-700 bg-white hover:bg-emerald-50 active:scale-95 border border-emerald-200 rounded-2xl shadow-sm transition">
+            ↻
+          </button>
 
           <button type="button" onclick="openTeamModal()"
             class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-800 bg-white hover:bg-emerald-50 active:scale-95 border border-emerald-200 px-3 py-2 rounded-2xl shadow-sm transition">
-            <span>👥</span>
-            <span class="hidden sm:inline">Tim & Data</span>
+            <span id="headerUserAvatar">👥</span>
+            <span id="headerUserLabel" class="hidden sm:inline">Tim &amp; Data</span>
+          </button>
+
+          <button type="button" onclick="handleLogout()" title="Keluar"
+            class="inline-flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 active:scale-95 border border-rose-200 px-2.5 py-2 rounded-2xl transition">
+            <span>🚪</span>
+            <span class="hidden md:inline">Keluar</span>
           </button>
 
           <!-- Export CSV Dropdown -->
@@ -300,6 +394,12 @@
 
       <!-- Active Person Summary Hero Card -->
       <div id="personHeroCard" class="rounded-3xl p-4 sm:p-5 shadow-soft border-2 transition-colors duration-300"></div>
+
+      <!-- Read-only notice when viewing another member as non-admin -->
+      <div id="readOnlyBanner" class="hidden bg-amber-50 border-2 border-amber-200 text-amber-900 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2">
+        <span class="text-lg leading-none">👀</span>
+        <span id="readOnlyBannerText">Mode lihat saja.</span>
+      </div>
 
       <!-- Controls Bar for Daily Entry -->
       <div class="bg-white/95 rounded-3xl p-3.5 sm:p-4 shadow-card border border-emerald-100 flex flex-wrap items-center justify-between gap-3">
@@ -499,10 +599,11 @@
 
     <!-- Cute Footer -->
     <footer class="text-center pt-4 text-xs text-emerald-700/75 font-medium space-y-1">
-      <p>🌱 <strong>SIKAT</strong> — Sistem Informasi Kerja Anggota Terpadu 2027 · Semua data otomatis tersimpan di browser Anda (<code class="bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-800">localStorage</code>)</p>
-      <p>Tips: Gunakan tombol <strong>Tim &amp; Data → Backup JSON</strong> secara berkala untuk cadangan ekstra.</p>
+      <p>🌱 <strong>SIKAT</strong> — Sistem Informasi Kerja Anggota Terpadu 2027 · Tersinkronisasi aman via <strong>Supabase Cloud</strong></p>
+      <p>Tips: Login memakai NIP Anda &amp; gunakan tombol <strong>Tim &amp; Data → Backup JSON</strong> secara berkala untuk cadangan ekstra.</p>
     </footer>
   </main>
+  </div><!-- /#appShell -->
 
   <!-- ===================================== -->
   <!-- MODAL: DAY EDITOR                     -->
@@ -572,8 +673,8 @@
             class="text-xs font-bold px-3 py-2 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-700 transition disabled:opacity-40">Besok →</button>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="clearDayModal()" class="text-xs font-bold px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 transition">Hapus</button>
-          <button type="button" onclick="saveDayModal()" class="text-xs sm:text-sm font-bold px-5 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-pill active:scale-95 transition">Simpan ✓</button>
+          <button type="button" id="btnDayModalClear" onclick="clearDayModal()" class="text-xs font-bold px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 transition">Hapus</button>
+          <button type="button" id="btnDayModalSave" onclick="saveDayModal()" class="text-xs sm:text-sm font-bold px-5 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-pill active:scale-95 transition">Simpan ✓</button>
         </div>
       </div>
     </div>
@@ -593,21 +694,39 @@
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Change Password Section -->
+        <div class="bg-white border-2 border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-emerald-800 uppercase tracking-wide">🔐 Ganti Password Akun Saya</div>
+            <span id="modalCurrentNipBadge" class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="password" id="newPasswordInput" placeholder="Password baru (min. 6 huruf)"
+              class="text-xs font-semibold text-emerald-950 bg-emerald-50/50 border border-emerald-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500" />
+            <input type="password" id="confirmPasswordInput" placeholder="Ulangi password baru"
+              class="text-xs font-semibold text-emerald-950 bg-emerald-50/50 border border-emerald-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500" />
+            <button type="button" onclick="handleChangePassword()"
+              class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-3 py-2 transition">
+              Simpan Password
+            </button>
+          </div>
+        </div>
+
         <!-- Data Utilities -->
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
           <div class="text-xs font-bold text-emerald-800 uppercase tracking-wide">Utilitas Data</div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="loadDemoData()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-2 rounded-xl transition shadow-sm">
+            <button type="button" id="btnLoadDemo" onclick="loadDemoData()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-2 rounded-xl transition shadow-sm">
               <span>🪄</span> Muat Data Contoh (Bulan Ini)
             </button>
             <button type="button" onclick="exportBackupJSON()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl transition shadow-sm">
               <span>💾</span> Backup JSON
             </button>
-            <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl transition shadow-sm cursor-pointer">
+            <label id="lblRestoreJson" class="inline-flex items-center gap-1.5 text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl transition shadow-sm cursor-pointer">
               <span>📂</span> Restore JSON
               <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
             </label>
-            <button type="button" onclick="openConfirmModal('Reset Semua Data?', 'Semua catatan 12 orang selama tahun 2027 akan dihapus permanen dari browser ini. Nama anggota akan tetap tersimpan.', resetAllEntries)"
+            <button type="button" id="btnResetAll" onclick="openConfirmModal('Reset Semua Data?', 'Semua catatan 12 orang selama tahun 2027 akan dihapus permanen dari database Supabase. Nama anggota akan tetap tersimpan.', resetAllEntries)"
               class="inline-flex items-center gap-1.5 text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl transition">
               <span>🗑️</span> Reset Catatan 2027
             </button>
@@ -655,7 +774,12 @@
     const YEAR = 2027;
     const MIN_HOURS = 112.5;
     const MAX_HOURS = 170;
-    const STORAGE_KEY = 'sikat_monitoring_2027_v1';
+
+    // Supabase public client config (aman di browser — dilindungi Auth + RLS di server)
+    const SUPABASE_URL = 'https://qicynjxelodsylehlnoc.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_t5fiMlNLyJ7VPPKBy6I0_Q_cQgbgru7';
+    const NIP_EMAIL_DOMAIN = 'sikat.local';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const MONTHS = [
       'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -743,6 +867,16 @@
       team: JSON.parse(JSON.stringify(DEFAULT_TEAM)),
       entries: {}, // entries[personId]['YYYY-MM-DD'] = { status, hours, inti, tambahan }
     };
+
+    let currentSession = null;
+    let currentUser = {
+      id: null,
+      email: '',
+      nip: '',
+      personId: null,
+      is_admin: false,
+    };
+    const pendingSyncTimers = new Map();
 
     let ui = {
       view: 'daily',        // 'daily' | 'recap' | 'matrix'
@@ -856,46 +990,334 @@
     }
 
     // =========================================================
-    // STORAGE (localStorage)
+    // SUPABASE AUTH & CLOUD STORAGE
     // =========================================================
     let saveToastTimer = null;
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.team) && parsed.team.length === 12) {
-          state.team = parsed.team.map((m, idx) => ({
-            id: idx + 1,
-            name: String(m.name || DEFAULT_TEAM[idx].name),
-            role: String(m.role || DEFAULT_TEAM[idx].role),
-            avatar: String(m.avatar || DEFAULT_TEAM[idx].avatar),
-          }));
-        }
-        if (parsed && parsed.entries && typeof parsed.entries === 'object') {
-          state.entries = parsed.entries;
-        }
-      } catch (err) {
-        console.warn('Gagal memuat localStorage:', err);
+    function canEditPerson(personId) {
+      if (!currentSession) return false;
+      if (currentUser.is_admin) return true;
+      return currentUser.personId === Number(personId);
+    }
+
+    function setCloudIndicator(status, text) {
+      const el = document.getElementById('saveIndicator');
+      if (!el) return;
+      if (status === 'saving') {
+        el.className = 'hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-full';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> ${escapeHtml(text || 'Menyimpan...')}`;
+      } else if (status === 'error') {
+        el.className = 'hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-full';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> ${escapeHtml(text || 'Gagal simpan')}`;
+      } else {
+        el.className = 'hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-full';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${escapeHtml(text || 'Cloud ✓')}`;
       }
     }
 
-    function saveState(showStatus = true) {
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      btn.textContent = isPass ? '🙈' : '👁️';
+    }
+
+    function showLoginScreen(errorMsg = '') {
+      document.getElementById('bootScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      const errBox = document.getElementById('loginError');
+      if (errorMsg) {
+        errBox.textContent = errorMsg;
+        errBox.classList.remove('hidden');
+      } else {
+        errBox.classList.add('hidden');
+      }
+    }
+
+    function showAppShell() {
+      document.getElementById('bootScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const rawNip = document.getElementById('loginNip').value.replace(/\s+/g, '');
+      const password = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('loginSubmitBtn');
+
+      errBox.classList.add('hidden');
+      if (!rawNip) {
+        errBox.textContent = 'Mohon masukkan NIP Anda.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const email = rawNip.includes('@') ? rawNip.toLowerCase() : `${rawNip}@${NIP_EMAIL_DOMAIN}`;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Memeriksa akun...</span>';
+
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (showStatus) {
-          const el = document.getElementById('saveIndicator');
-          if (el) {
-            el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Menyimpan...';
-            clearTimeout(saveToastTimer);
-            saveToastTimer = setTimeout(() => {
-              el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tersimpan ✓';
-            }, 350);
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          let msg = 'NIP atau password salah. Silakan coba lagi.';
+          if (/network|fetch/i.test(error.message)) {
+            msg = 'Tidak dapat terhubung ke server Supabase. Periksa koneksi internet Anda.';
           }
+          errBox.textContent = msg;
+          errBox.classList.remove('hidden');
+          return;
+        }
+        currentSession = data.session;
+        document.getElementById('loginPassword').value = '';
+        await onSessionReady(true);
+      } catch (err) {
+        errBox.textContent = 'Terjadi gangguan saat login. Coba beberapa saat lagi.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Masuk ke SIKAT</span><span>→</span>';
+      }
+    }
+
+    async function handleLogout() {
+      await flushPendingSyncs();
+      await sb.auth.signOut();
+      currentSession = null;
+      currentUser = { id: null, email: '', nip: '', personId: null, is_admin: false };
+      state.entries = {};
+      showLoginScreen();
+      showToast('Anda sudah keluar dari SIKAT.', 'info');
+    }
+
+    async function handleChangePassword() {
+      const p1 = document.getElementById('newPasswordInput').value;
+      const p2 = document.getElementById('confirmPasswordInput').value;
+      if (!p1 || p1.length < 6) {
+        showToast('Password baru minimal 6 karakter.', 'error');
+        return;
+      }
+      if (p1 !== p2) {
+        showToast('Ulangi password tidak sama.', 'error');
+        return;
+      }
+      setCloudIndicator('saving', 'Mengganti password...');
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if (error) {
+        setCloudIndicator('error', 'Gagal ganti pw');
+        showToast(`Gagal mengganti password: ${error.message}`, 'error');
+        return;
+      }
+      document.getElementById('newPasswordInput').value = '';
+      document.getElementById('confirmPasswordInput').value = '';
+      setCloudIndicator('ok', 'Cloud ✓');
+      showToast('Password berhasil diperbarui! 🔐');
+    }
+
+    function updateHeaderUserBadge() {
+      const avEl = document.getElementById('headerUserAvatar');
+      const lbEl = document.getElementById('headerUserLabel');
+      const me = state.team.find(p => p.id === currentUser.personId);
+      if (me) {
+        avEl.textContent = me.avatar || '👤';
+        const first = me.name.split(' ')[0];
+        lbEl.textContent = currentUser.is_admin ? `${first} (Admin)` : first;
+      } else {
+        avEl.textContent = '👤';
+        lbEl.textContent = currentUser.is_admin ? 'Admin' : 'Tim & Data';
+      }
+    }
+
+    async function fetchAllFromSupabase() {
+      setCloudIndicator('saving', 'Memuat...');
+      // Fetch team
+      const { data: teamRows, error: teamErr } = await sb
+        .from('sikat_team')
+        .select('id, name, role, avatar, nip, user_id, is_admin')
+        .order('id', { ascending: true });
+
+      if (teamErr) {
+        setCloudIndicator('error', 'Tabel belum siap');
+        throw teamErr;
+      }
+
+      if (Array.isArray(teamRows) && teamRows.length > 0) {
+        state.team = teamRows.map(r => ({
+          id: Number(r.id),
+          name: String(r.name || `Anggota ${r.id}`),
+          role: String(r.role || `Anggota ${r.id}`),
+          avatar: String(r.avatar || '🌱'),
+          nip: String(r.nip || ''),
+          user_id: r.user_id || null,
+          is_admin: Boolean(r.is_admin),
+        }));
+      }
+
+      // Resolve logged-in member row
+      const uid = currentSession?.user?.id || null;
+      const email = String(currentSession?.user?.email || '');
+      const nipFromEmail = email.endsWith(`@${NIP_EMAIL_DOMAIN}`) ? email.slice(0, -(`@${NIP_EMAIL_DOMAIN}`).length) : '';
+      const matched = state.team.find(p => p.user_id && p.user_id === uid)
+        || (nipFromEmail ? state.team.find(p => p.nip && p.nip === nipFromEmail) : null);
+
+      currentUser = {
+        id: uid,
+        email,
+        nip: matched?.nip || nipFromEmail || email,
+        personId: matched ? matched.id : null,
+        is_admin: matched ? Boolean(matched.is_admin) : false,
+      };
+
+      // Fetch entries for 2027 (paginated if > 1000 rows; max 12*365 = 4380)
+      const allEntries = [];
+      let from = 0;
+      const pageSize = 1000;
+      while (true) {
+        const { data: chunk, error: entErr } = await sb
+          .from('sikat_entries')
+          .select('person_id, work_date, status, hours, inti, tambahan')
+          .gte('work_date', `${YEAR}-01-01`)
+          .lte('work_date', `${YEAR}-12-31`)
+          .range(from, from + pageSize - 1);
+
+        if (entErr) {
+          setCloudIndicator('error', 'Gagal muat data');
+          throw entErr;
+        }
+        if (!chunk || chunk.length === 0) break;
+        allEntries.push(...chunk);
+        if (chunk.length < pageSize) break;
+        from += pageSize;
+      }
+
+      const map = {};
+      allEntries.forEach(r => {
+        const pid = Number(r.person_id);
+        const ds = String(r.work_date).slice(0, 10);
+        if (!map[pid]) map[pid] = {};
+        map[pid][ds] = {
+          status: r.status || '',
+          hours: r.hours === null || r.hours === undefined ? '' : round2(Number(r.hours)),
+          inti: r.inti || '',
+          tambahan: r.tambahan || '',
+        };
+      });
+      state.entries = map;
+      setCloudIndicator('ok', 'Cloud ✓');
+    }
+
+    async function onSessionReady(selectOwn = false) {
+      try {
+        await fetchAllFromSupabase();
+        if (selectOwn && currentUser.personId) {
+          ui.personId = currentUser.personId;
+        }
+        updateHeaderUserBadge();
+        showAppShell();
+        switchView(ui.view || 'daily');
+        if (selectOwn) {
+          const me = state.team.find(p => p.id === currentUser.personId);
+          showToast(me ? `Halo, ${me.name}! 👋` : 'Berhasil masuk ke SIKAT! ✨');
         }
       } catch (err) {
-        showToast('Gagal menyimpan ke browser (penyimpanan penuh).', 'error');
+        console.error('Supabase fetch error:', err);
+        showLoginScreen('Gagal memuat tabel database Supabase. Pastikan SQL tabel sikat_team & sikat_entries beserta RLS sudah dijalankan.');
+      }
+    }
+
+    async function refreshFromCloud() {
+      await flushPendingSyncs();
+      try {
+        await fetchAllFromSupabase();
+        updateHeaderUserBadge();
+        renderActiveView();
+        showToast('Data terbaru berhasil dimuat dari Supabase! 🔄');
+      } catch (err) {
+        showToast('Gagal memuat ulang data dari Supabase.', 'error');
+      }
+    }
+
+    async function syncSingleEntryToCloud(personId, dateStr) {
+      const entry = state.entries[personId]?.[dateStr];
+      setCloudIndicator('saving', 'Menyimpan...');
+      try {
+        if (!entry) {
+          const { error } = await sb
+            .from('sikat_entries')
+            .delete()
+            .eq('person_id', personId)
+            .eq('work_date', dateStr);
+          if (error) throw error;
+        } else {
+          const payload = {
+            person_id: Number(personId),
+            work_date: dateStr,
+            status: entry.status || '',
+            hours: entry.hours === '' ? null : round2(Number(entry.hours)),
+            inti: entry.inti || '',
+            tambahan: entry.tambahan || '',
+            updated_at: new Date().toISOString(),
+          };
+          const { error } = await sb
+            .from('sikat_entries')
+            .upsert(payload, { onConflict: 'person_id,work_date' });
+          if (error) throw error;
+        }
+        setCloudIndicator('ok', 'Tersimpan ✓');
+      } catch (err) {
+        console.error('Sync entry failed:', err);
+        setCloudIndicator('error', 'Gagal simpan');
+        showToast('Gagal menyimpan ke Supabase (cek koneksi atau izin akun).', 'error');
+      }
+    }
+
+    function scheduleEntrySync(personId, dateStr, delayMs = 450) {
+      const key = `${personId}|${dateStr}`;
+      if (pendingSyncTimers.has(key)) {
+        clearTimeout(pendingSyncTimers.get(key));
+      }
+      setCloudIndicator('saving', 'Menyimpan...');
+      const timer = setTimeout(() => {
+        pendingSyncTimers.delete(key);
+        syncSingleEntryToCloud(personId, dateStr);
+      }, delayMs);
+      pendingSyncTimers.set(key, timer);
+    }
+
+    async function flushPendingSyncs() {
+      const keys = Array.from(pendingSyncTimers.keys());
+      if (keys.length === 0) return;
+      const tasks = keys.map(key => {
+        clearTimeout(pendingSyncTimers.get(key));
+        pendingSyncTimers.delete(key);
+        const [pid, ds] = key.split('|');
+        return syncSingleEntryToCloud(Number(pid), ds);
+      });
+      await Promise.all(tasks);
+    }
+
+    async function upsertEntriesBatch(payloads) {
+      if (!payloads || payloads.length === 0) return true;
+      setCloudIndicator('saving', 'Menyimpan...');
+      try {
+        const chunkSize = 250;
+        for (let i = 0; i < payloads.length; i += chunkSize) {
+          const chunk = payloads.slice(i, i + chunkSize);
+          const { error } = await sb
+            .from('sikat_entries')
+            .upsert(chunk, { onConflict: 'person_id,work_date' });
+          if (error) throw error;
+        }
+        setCloudIndicator('ok', 'Tersimpan ✓');
+        return true;
+      } catch (err) {
+        console.error('Batch upsert failed:', err);
+        setCloudIndicator('error', 'Gagal simpan');
+        showToast('Gagal menyimpan data massal ke Supabase.', 'error');
+        return false;
       }
     }
 
@@ -907,7 +1329,8 @@
       return pMap[dateStr];
     }
 
-    function setEntry(personId, dateStr, patch, skipSave = false) {
+    function setEntry(personId, dateStr, patch, opts = {}) {
+      const { skipSync = false, immediate = false } = opts;
       if (!state.entries[personId]) state.entries[personId] = {};
       const current = state.entries[personId][dateStr] || { status: '', hours: '', inti: '', tambahan: '' };
       const updated = { ...current, ...patch };
@@ -934,7 +1357,11 @@
       } else {
         state.entries[personId][dateStr] = updated;
       }
-      if (!skipSave) saveState();
+
+      if (!skipSync) {
+        if (immediate) syncSingleEntryToCloud(personId, dateStr);
+        else scheduleEntrySync(personId, dateStr);
+      }
     }
 
     // =========================================================
@@ -1089,14 +1516,16 @@
         const st = getMonthStats(person.id, ui.month);
         if (st.status.key === 'pas') pasCount++;
         const selected = person.id === ui.personId;
+        const isMe = currentUser.personId === person.id;
         const shortName = person.name.split(' ')[0];
         return `
           <button type="button" onclick="selectPerson(${person.id})"
-            class="group flex items-center gap-2 p-2 rounded-2xl border-2 text-left transition-all active:scale-95 ${
+            class="group flex items-center gap-2 p-2 rounded-2xl border-2 text-left transition-all active:scale-95 relative ${
               selected
                 ? 'bg-emerald-600 border-emerald-700 text-white shadow-pill'
                 : 'bg-emerald-50/50 hover:bg-emerald-50 border-emerald-100 hover:border-emerald-300 text-emerald-900'
             }">
+            ${isMe ? `<span title="Akun Saya" class="absolute -top-1.5 -right-1.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-300 text-amber-950 border border-white shadow-sm">Saya</span>` : ''}
             <div class="w-8 h-8 rounded-xl flex items-center justify-center text-lg shrink-0 ${
               selected ? 'bg-white/20' : 'bg-white border border-emerald-100 shadow-sm'
             }">${escapeHtml(person.avatar)}</div>
@@ -1202,9 +1631,26 @@
     function renderDailyView() {
       renderPersonPicker();
       renderPersonHero();
+      renderReadOnlyBanner();
       renderDailyFilterButtons();
       renderDailyModeButtons();
       renderDailyContent();
+    }
+
+    function renderReadOnlyBanner() {
+      const banner = document.getElementById('readOnlyBanner');
+      const quickWrap = document.getElementById('quickMenuWrapper');
+      const editable = canEditPerson(ui.personId);
+      if (editable) {
+        banner.classList.add('hidden');
+        if (quickWrap) quickWrap.classList.remove('hidden');
+      } else {
+        const person = state.team.find(p => p.id === ui.personId);
+        document.getElementById('readOnlyBannerText').textContent =
+          `Mode Lihat Saja — Anda sedang melihat catatan ${person ? person.name : 'anggota lain'}. Anda hanya dapat mengubah catatan milik Anda sendiri.`;
+        banner.classList.remove('hidden');
+        if (quickWrap) quickWrap.classList.add('hidden');
+      }
     }
 
     function renderDailyContent() {
@@ -1230,6 +1676,9 @@
     function renderDailyTable() {
       const tbody = document.getElementById('dailyTableBody');
       const totalDays = daysInMonth(ui.month);
+      const editable = canEditPerson(ui.personId);
+      const disAttr = editable ? '' : 'disabled';
+      const disCls = editable ? '' : 'opacity-75 cursor-not-allowed';
       const rows = [];
 
       for (let d = 1; d <= totalDays; d++) {
@@ -1268,8 +1717,8 @@
             </td>
 
             <td class="py-2.5 px-2.5">
-              <select aria-label="Status ${ds}" onchange="handleInlineChange('${ds}', 'status', this.value)"
-                class="status-select w-full text-xs font-bold rounded-xl border py-2 pl-2.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400 transition ${stStyle.badge}">
+              <select aria-label="Status ${ds}" ${disAttr} onchange="handleInlineChange('${ds}', 'status', this.value)"
+                class="status-select w-full text-xs font-bold rounded-xl border py-2 pl-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition ${editable ? 'cursor-pointer' : disCls} ${stStyle.badge}">
                 <option value="">— Pilih —</option>
                 ${STATUS_LIST.map(s => `<option value="${s}" ${statusKey === s ? 'selected' : ''}>${STATUS_STYLES[s].emoji} ${s}</option>`).join('')}
               </select>
@@ -1277,37 +1726,37 @@
 
             <td class="py-2.5 px-2.5">
               <div class="flex items-center justify-center gap-1">
-                <button type="button" onclick="stepInlineHours('${ds}', -0.5)" title="Kurangi 0,5 jam"
-                  class="w-7 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs active:scale-95 transition">−</button>
-                <input type="number" step="0.5" min="0" max="24" placeholder="0"
+                <button type="button" ${disAttr} onclick="stepInlineHours('${ds}', -0.5)" title="Kurangi 0,5 jam"
+                  class="w-7 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed">−</button>
+                <input type="number" ${disAttr} step="0.5" min="0" max="24" placeholder="0"
                   aria-label="Jam kerja ${ds}"
                   id="hrs-${ds}"
                   value="${entry.hours === '' ? '' : entry.hours}"
                   oninput="handleInlineChange('${ds}', 'hours', this.value)"
-                  class="no-spin w-16 h-8 text-center font-display font-bold text-sm rounded-xl border border-emerald-200 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 focus:outline-none text-emerald-900" />
-                <button type="button" onclick="stepInlineHours('${ds}', 0.5)" title="Tambah 0,5 jam"
-                  class="w-7 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs active:scale-95 transition">+</button>
+                  class="no-spin w-16 h-8 text-center font-display font-bold text-sm rounded-xl border border-emerald-200 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 focus:outline-none text-emerald-900 ${disCls}" />
+                <button type="button" ${disAttr} onclick="stepInlineHours('${ds}', 0.5)" title="Tambah 0,5 jam"
+                  class="w-7 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed">+</button>
               </div>
             </td>
 
             <td class="py-2.5 px-3">
-              <textarea rows="1" placeholder="Tupoksi inti..."
+              <textarea rows="1" ${disAttr} placeholder="${editable ? 'Tupoksi inti...' : '—'}"
                 aria-label="Tupoksi inti ${ds}"
                 oninput="handleInlineChange('${ds}', 'inti', this.value)"
-                class="auto-field w-full text-xs sm:text-sm rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 py-2 placeholder:text-emerald-300 leading-snug">${escapeHtml(entry.inti)}</textarea>
+                class="auto-field w-full text-xs sm:text-sm rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 py-2 placeholder:text-emerald-300 leading-snug ${disCls}">${escapeHtml(entry.inti)}</textarea>
             </td>
 
             <td class="py-2.5 px-3">
-              <textarea rows="1" placeholder="Tupoksi tambahan..."
+              <textarea rows="1" ${disAttr} placeholder="${editable ? 'Tupoksi tambahan...' : '—'}"
                 aria-label="Tupoksi tambahan ${ds}"
                 oninput="handleInlineChange('${ds}', 'tambahan', this.value)"
-                class="auto-field w-full text-xs sm:text-sm rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 py-2 placeholder:text-emerald-300 leading-snug">${escapeHtml(entry.tambahan)}</textarea>
+                class="auto-field w-full text-xs sm:text-sm rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 py-2 placeholder:text-emerald-300 leading-snug ${disCls}">${escapeHtml(entry.tambahan)}</textarea>
             </td>
 
             <td class="py-2.5 px-2 text-center no-print">
-              <button type="button" onclick="openDayModal('${ds}')" title="Buka Editor Detail"
+              <button type="button" onclick="openDayModal('${ds}')" title="${editable ? 'Buka Editor Detail' : 'Lihat Detail'}"
                 class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-500 hover:text-white text-emerald-700 border border-emerald-200 transition inline-flex items-center justify-center text-xs font-bold">
-                ✎
+                ${editable ? '✎' : '👁'}
               </button>
             </td>
           </tr>
@@ -1330,18 +1779,17 @@
     }
 
     function handleInlineChange(dateStr, field, value) {
+      if (!canEditPerson(ui.personId)) return;
       const patch = {};
       if (field === 'status') {
         patch.status = value;
         const cur = getEntry(ui.personId, dateStr);
-        // Helpful default: auto-set 0 when choosing non-Masuk if currently blank, or 7.5 when choosing Masuk if currently blank
         if (['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(value) && (cur.hours === '' || cur.hours === undefined)) {
           patch.hours = 0;
         } else if (value === 'Masuk' && (cur.hours === '' || cur.hours === 0)) {
           patch.hours = 7.5;
         }
-        setEntry(ui.personId, dateStr, patch);
-        // Refresh row styling + hours field smoothly
+        setEntry(ui.personId, dateStr, patch, { immediate: true });
         renderPersonPicker();
         renderPersonHero();
         renderDailyTable();
@@ -1349,18 +1797,18 @@
       }
 
       patch[field] = value;
-      setEntry(ui.personId, dateStr, patch);
-      // Avoid re-rendering textarea to keep cursor focus intact!
+      setEntry(ui.personId, dateStr, patch, { immediate: false });
       renderPersonPicker();
       renderPersonHero();
     }
 
     function stepInlineHours(dateStr, delta) {
+      if (!canEditPerson(ui.personId)) return;
       const cur = getEntry(ui.personId, dateStr);
       const next = Math.max(0, Math.min(24, round2((Number(cur.hours) || 0) + delta)));
       const patch = { hours: next };
       if (!cur.status && next > 0) patch.status = 'Masuk';
-      setEntry(ui.personId, dateStr, patch);
+      setEntry(ui.personId, dateStr, patch, { immediate: true });
       renderPersonPicker();
       renderPersonHero();
       renderDailyTable();
@@ -1413,73 +1861,125 @@
     // =========================================================
     // QUICK FILL HELPERS
     // =========================================================
-    function quickFillWeekdays(hoursVal) {
+    async function quickFillWeekdays(hoursVal) {
+      if (!canEditPerson(ui.personId)) return;
       const totalDays = daysInMonth(ui.month);
-      let count = 0;
+      const payloads = [];
       for (let d = 1; d <= totalDays; d++) {
         const ds = makeDateStr(ui.month, d);
         if (isWeekend(ui.month, d) || FIXED_HOLIDAYS[ds]) continue;
         const cur = getEntry(ui.personId, ds);
         if (!cur.status && !cur.hours) {
-          setEntry(ui.personId, ds, { status: 'Masuk', hours: hoursVal }, true);
-          count++;
+          setEntry(ui.personId, ds, { status: 'Masuk', hours: hoursVal }, { skipSync: true });
+          const updated = getEntry(ui.personId, ds);
+          payloads.push({
+            person_id: ui.personId,
+            work_date: ds,
+            status: updated.status,
+            hours: updated.hours === '' ? null : updated.hours,
+            inti: updated.inti || '',
+            tambahan: updated.tambahan || '',
+            updated_at: new Date().toISOString(),
+          });
         }
       }
-      if (count > 0) saveState();
       renderDailyView();
-      if (count > 0) showToast(`Berhasil mengisi ${count} hari kerja kosong = Masuk (${fmtNum(hoursVal)} jam).`);
-      else showToast('Semua hari kerja di bulan ini sudah terisi.', 'info');
+      if (payloads.length > 0) {
+        const ok = await upsertEntriesBatch(payloads);
+        if (ok) showToast(`Berhasil mengisi ${payloads.length} hari kerja kosong = Masuk (${fmtNum(hoursVal)} jam).`);
+      } else {
+        showToast('Semua hari kerja di bulan ini sudah terisi.', 'info');
+      }
     }
 
-    function quickFillWeekends() {
+    async function quickFillWeekends() {
+      if (!canEditPerson(ui.personId)) return;
       const totalDays = daysInMonth(ui.month);
-      let count = 0;
+      const payloads = [];
       for (let d = 1; d <= totalDays; d++) {
         if (!isWeekend(ui.month, d)) continue;
         const ds = makeDateStr(ui.month, d);
         const cur = getEntry(ui.personId, ds);
         if (!cur.status) {
-          setEntry(ui.personId, ds, { status: 'Libur', hours: 0 }, true);
-          count++;
+          setEntry(ui.personId, ds, { status: 'Libur', hours: 0 }, { skipSync: true });
+          const updated = getEntry(ui.personId, ds);
+          payloads.push({
+            person_id: ui.personId,
+            work_date: ds,
+            status: updated.status,
+            hours: 0,
+            inti: updated.inti || '',
+            tambahan: updated.tambahan || '',
+            updated_at: new Date().toISOString(),
+          });
         }
       }
-      if (count > 0) saveState();
       renderDailyView();
-      if (count > 0) showToast(`Berhasil menandai ${count} hari akhir pekan = Libur.`);
-      else showToast('Semua hari akhir pekan sudah bertanda status.', 'info');
+      if (payloads.length > 0) {
+        const ok = await upsertEntriesBatch(payloads);
+        if (ok) showToast(`Berhasil menandai ${payloads.length} hari akhir pekan = Libur.`);
+      } else {
+        showToast('Semua hari akhir pekan sudah bertanda status.', 'info');
+      }
     }
 
-    function quickFillHolidays() {
+    async function quickFillHolidays() {
+      if (!canEditPerson(ui.personId)) return;
       const totalDays = daysInMonth(ui.month);
-      let count = 0;
+      const payloads = [];
       for (let d = 1; d <= totalDays; d++) {
         const ds = makeDateStr(ui.month, d);
         if (!FIXED_HOLIDAYS[ds]) continue;
-        setEntry(ui.personId, ds, { status: 'Libur', hours: 0, inti: FIXED_HOLIDAYS[ds] });
-        count++;
+        setEntry(ui.personId, ds, { status: 'Libur', hours: 0, inti: FIXED_HOLIDAYS[ds] }, { skipSync: true });
+        payloads.push({
+          person_id: ui.personId,
+          work_date: ds,
+          status: 'Libur',
+          hours: 0,
+          inti: FIXED_HOLIDAYS[ds],
+          tambahan: '',
+          updated_at: new Date().toISOString(),
+        });
       }
       renderDailyView();
-      if (count > 0) showToast(`Berhasil menandai ${count} libur nasional tetap di bulan ${MONTHS[ui.month]}.`);
-      else showToast(`Tidak ada libur nasional tetap di bulan ${MONTHS[ui.month]}.`, 'info');
+      if (payloads.length > 0) {
+        const ok = await upsertEntriesBatch(payloads);
+        if (ok) showToast(`Berhasil menandai ${payloads.length} libur nasional tetap di bulan ${MONTHS[ui.month]}.`);
+      } else {
+        showToast(`Tidak ada libur nasional tetap di bulan ${MONTHS[ui.month]}.`, 'info');
+      }
     }
 
     function confirmClearPersonMonth() {
+      if (!canEditPerson(ui.personId)) return;
       const person = state.team.find(p => p.id === ui.personId);
+      const startDate = makeDateStr(ui.month, 1);
+      const endDate = makeDateStr(ui.month, daysInMonth(ui.month));
       openConfirmModal(
         'Kosongkan Bulan Ini?',
-        `Semua catatan ${person.name} pada bulan ${MONTHS[ui.month]} ${YEAR} akan dihapus.`,
-        () => {
+        `Semua catatan ${person.name} pada bulan ${MONTHS[ui.month]} ${YEAR} akan dihapus dari Supabase.`,
+        async () => {
+          setCloudIndicator('saving', 'Menghapus...');
+          const { error } = await sb
+            .from('sikat_entries')
+            .delete()
+            .eq('person_id', ui.personId)
+            .gte('work_date', startDate)
+            .lte('work_date', endDate);
+          if (error) {
+            setCloudIndicator('error', 'Gagal hapus');
+            showToast('Gagal menghapus bulan ini dari Supabase.', 'error');
+            return;
+          }
           const totalDays = daysInMonth(ui.month);
           for (let d = 1; d <= totalDays; d++) {
             const ds = makeDateStr(ui.month, d);
-            if (state.entries[ui.personId]?.[ds]) {
-              delete state.entries[ui.personId][ds];
-            }
+            if (state.entries[ui.personId]?.[ds]) delete state.entries[ui.personId][ds];
           }
           if (state.entries[ui.personId] && Object.keys(state.entries[ui.personId]).length === 0) {
             delete state.entries[ui.personId];
           }
-          saveState();
+          setCloudIndicator('ok', 'Cloud ✓');
           renderDailyView();
           showToast(`Data ${person.name} (${MONTHS[ui.month]}) telah dikosongkan.`);
         }
@@ -1753,9 +2253,15 @@
         holNote.classList.add('hidden');
       }
 
+      const editable = canEditPerson(ui.personId);
       document.getElementById('dayModalHours').value = entry.hours === '' ? '' : entry.hours;
+      document.getElementById('dayModalHours').disabled = !editable;
       document.getElementById('dayModalInti').value = entry.inti || '';
+      document.getElementById('dayModalInti').disabled = !editable;
       document.getElementById('dayModalTambahan').value = entry.tambahan || '';
+      document.getElementById('dayModalTambahan').disabled = !editable;
+      document.getElementById('btnDayModalClear').classList.toggle('hidden', !editable);
+      document.getElementById('btnDayModalSave').textContent = editable ? 'Simpan ✓' : 'Tutup';
       renderDayModalStatusButtons();
 
       document.getElementById('btnModalPrevDay').disabled = (dateStr === '2027-01-01');
@@ -1771,11 +2277,12 @@
 
     function renderDayModalStatusButtons() {
       const box = document.getElementById('dayModalStatusButtons');
+      const editable = canEditPerson(ui.personId);
       box.innerHTML = STATUS_LIST.map(s => {
         const active = ui.modalStatus === s;
         return `
-          <button type="button" onclick="selectModalStatus('${s}')"
-            class="flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-2xl border-2 text-[11px] font-bold transition active:scale-95 ${
+          <button type="button" ${editable ? '' : 'disabled'} onclick="selectModalStatus('${s}')"
+            class="flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-2xl border-2 text-[11px] font-bold transition active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed ${
               active ? STATUS_STYLES[s].activeBtn : 'bg-emerald-50/50 border-emerald-100 text-emerald-800 hover:bg-emerald-100'
             }">
             <span class="text-base leading-none">${STATUS_STYLES[s].emoji}</span>
@@ -1786,6 +2293,7 @@
     }
 
     function selectModalStatus(s) {
+      if (!canEditPerson(ui.personId)) return;
       ui.modalStatus = (ui.modalStatus === s) ? '' : s;
       const hrsEl = document.getElementById('dayModalHours');
       if (['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(ui.modalStatus) && (hrsEl.value === '' || Number(hrsEl.value) === 0)) {
@@ -1797,6 +2305,7 @@
     }
 
     function setModalHours(val) {
+      if (!canEditPerson(ui.personId)) return;
       document.getElementById('dayModalHours').value = val;
       if (val > 0 && !ui.modalStatus) {
         ui.modalStatus = 'Masuk';
@@ -1805,6 +2314,7 @@
     }
 
     function stepModalHours(delta) {
+      if (!canEditPerson(ui.personId)) return;
       const el = document.getElementById('dayModalHours');
       const next = Math.max(0, Math.min(24, round2((Number(el.value) || 0) + delta)));
       setModalHours(next);
@@ -1812,23 +2322,27 @@
 
     function saveDayModal(keepOpen = false) {
       if (!ui.modalDateStr) return;
+      if (!canEditPerson(ui.personId)) {
+        if (!keepOpen) closeDayModal();
+        return;
+      }
       const hoursVal = document.getElementById('dayModalHours').value;
       setEntry(ui.personId, ui.modalDateStr, {
         status: ui.modalStatus,
         hours: hoursVal === '' ? '' : Number(hoursVal),
         inti: document.getElementById('dayModalInti').value,
         tambahan: document.getElementById('dayModalTambahan').value,
-      });
+      }, { immediate: true });
       renderDailyView();
       if (!keepOpen) {
         closeDayModal();
-        showToast('Catatan harian berhasil disimpan! ✨');
+        showToast('Catatan harian berhasil disimpan ke cloud! ✨');
       }
     }
 
     function clearDayModal() {
-      if (!ui.modalDateStr) return;
-      setEntry(ui.personId, ui.modalDateStr, { status: '', hours: '', inti: '', tambahan: '' });
+      if (!ui.modalDateStr || !canEditPerson(ui.personId)) return;
+      setEntry(ui.personId, ui.modalDateStr, { status: '', hours: '', inti: '', tambahan: '' }, { immediate: true });
       renderDailyView();
       closeDayModal();
       showToast('Catatan tanggal tersebut dihapus.');
@@ -1855,23 +2369,38 @@
     // TEAM & DATA MODAL
     // =========================================================
     function openTeamModal() {
+      document.getElementById('modalCurrentNipBadge').textContent = currentUser.nip ? `NIP: ${currentUser.nip}` : (currentUser.email || '');
+      // Admin-only utilities
+      const isAdm = currentUser.is_admin;
+      document.getElementById('btnLoadDemo').classList.toggle('hidden', !isAdm);
+      document.getElementById('lblRestoreJson').classList.toggle('hidden', !isAdm);
+      document.getElementById('btnResetAll').classList.toggle('hidden', !isAdm);
+
       const list = document.getElementById('teamEditorList');
-      list.innerHTML = state.team.map((p, idx) => `
-        <div class="flex items-center gap-2.5 p-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/40">
-          <div class="flex flex-col items-center gap-1 shrink-0">
-            <select id="tm-avatar-${idx}" class="w-12 h-11 text-xl text-center rounded-xl bg-white border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer">
-              ${AVATAR_CHOICES.map(em => `<option value="${em}" ${p.avatar === em ? 'selected' : ''}>${em}</option>`).join('')}
-            </select>
-            <span class="text-[10px] font-bold text-emerald-500">#${p.id}</span>
+      list.innerHTML = state.team.map((p, idx) => {
+        const editable = canEditPerson(p.id);
+        const dis = editable ? '' : 'disabled';
+        const isMe = currentUser.personId === p.id;
+        return `
+          <div class="flex items-center gap-2.5 p-2.5 rounded-2xl border ${isMe ? 'border-emerald-400 bg-emerald-50' : 'border-emerald-200 bg-emerald-50/40'} ${editable ? '' : 'opacity-75'}">
+            <div class="flex flex-col items-center gap-1 shrink-0">
+              <select id="tm-avatar-${idx}" ${dis} class="w-12 h-11 text-xl text-center rounded-xl bg-white border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 ${editable ? 'cursor-pointer' : 'cursor-not-allowed'}">
+                ${AVATAR_CHOICES.map(em => `<option value="${em}" ${p.avatar === em ? 'selected' : ''}>${em}</option>`).join('')}
+              </select>
+              <span class="text-[10px] font-bold text-emerald-500">#${p.id}</span>
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center gap-1.5">
+                <input type="text" id="tm-name-${idx}" ${dis} value="${escapeHtml(p.name)}" placeholder="Nama anggota..."
+                  class="w-full text-xs sm:text-sm font-bold text-emerald-950 bg-white border border-emerald-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-500 disabled:cursor-not-allowed" />
+                ${isMe ? '<span class="text-[9px] font-extrabold bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded-full shrink-0">Saya</span>' : ''}
+              </div>
+              <input type="text" id="tm-role-${idx}" ${dis} value="${escapeHtml(p.role)}" placeholder="Jabatan / Unit..."
+                class="w-full text-xs text-emerald-700 bg-white border border-emerald-100 rounded-xl px-2.5 py-1 focus:outline-none focus:border-emerald-400 disabled:cursor-not-allowed" />
+            </div>
           </div>
-          <div class="flex-1 min-w-0 space-y-1.5">
-            <input type="text" id="tm-name-${idx}" value="${escapeHtml(p.name)}" placeholder="Nama anggota..."
-              class="w-full text-xs sm:text-sm font-bold text-emerald-950 bg-white border border-emerald-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-500" />
-            <input type="text" id="tm-role-${idx}" value="${escapeHtml(p.role)}" placeholder="Jabatan / Unit..."
-              class="w-full text-xs text-emerald-700 bg-white border border-emerald-100 rounded-xl px-2.5 py-1 focus:outline-none focus:border-emerald-400" />
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
       document.getElementById('teamModal').classList.remove('hidden');
     }
 
@@ -1879,28 +2408,70 @@
       document.getElementById('teamModal').classList.add('hidden');
     }
 
-    function saveTeamProfiles() {
-      state.team = state.team.map((p, idx) => ({
-        id: p.id,
-        name: document.getElementById(`tm-name-${idx}`).value.trim() || `Anggota ${p.id}`,
-        role: document.getElementById(`tm-role-${idx}`).value.trim() || `Anggota ${p.id}`,
-        avatar: document.getElementById(`tm-avatar-${idx}`).value || '🌱',
-      }));
-      saveState();
-      closeTeamModal();
-      renderActiveView();
-      showToast('Profil 12 anggota berhasil diperbarui! 🎉');
+    async function saveTeamProfiles() {
+      setCloudIndicator('saving', 'Menyimpan profil...');
+      const updates = [];
+      state.team.forEach((p, idx) => {
+        if (!canEditPerson(p.id)) return;
+        const name = document.getElementById(`tm-name-${idx}`).value.trim() || `Anggota ${p.id}`;
+        const role = document.getElementById(`tm-role-${idx}`).value.trim() || `Anggota ${p.id}`;
+        const avatar = document.getElementById(`tm-avatar-${idx}`).value || '🌱';
+        updates.push({ id: p.id, name, role, avatar, updated_at: new Date().toISOString() });
+      });
+
+      if (updates.length === 0) {
+        closeTeamModal();
+        return;
+      }
+
+      try {
+        for (const u of updates) {
+          const { error } = await sb
+            .from('sikat_team')
+            .update({ name: u.name, role: u.role, avatar: u.avatar, updated_at: u.updated_at })
+            .eq('id', u.id);
+          if (error) throw error;
+          const target = state.team.find(p => p.id === u.id);
+          if (target) {
+            target.name = u.name;
+            target.role = u.role;
+            target.avatar = u.avatar;
+          }
+        }
+        setCloudIndicator('ok', 'Tersimpan ✓');
+        updateHeaderUserBadge();
+        closeTeamModal();
+        renderActiveView();
+        showToast('Profil anggota berhasil disimpan ke Supabase! 🎉');
+      } catch (err) {
+        console.error('Save team error:', err);
+        setCloudIndicator('error', 'Gagal simpan');
+        showToast('Gagal menyimpan profil ke Supabase.', 'error');
+      }
     }
 
-    function resetAllEntries() {
+    async function resetAllEntries() {
+      if (!currentUser.is_admin) return;
+      setCloudIndicator('saving', 'Mereset...');
+      const { error } = await sb
+        .from('sikat_entries')
+        .delete()
+        .gte('work_date', `${YEAR}-01-01`)
+        .lte('work_date', `${YEAR}-12-31`);
+      if (error) {
+        setCloudIndicator('error', 'Gagal reset');
+        showToast('Gagal mereset data Supabase.', 'error');
+        return;
+      }
       state.entries = {};
-      saveState();
+      setCloudIndicator('ok', 'Cloud ✓');
       closeTeamModal();
       renderActiveView();
       showToast('Semua catatan tahun 2027 telah direset.');
     }
 
-    function loadDemoData() {
+    async function loadDemoData() {
+      if (!currentUser.is_admin) return;
       const m = ui.month;
       const totalDays = daysInMonth(m);
       const sampleInti = [
@@ -1921,44 +2492,56 @@
 
       // Mix Merah (<112.5), Hijau (112.5–170), and Kuning (>170)
       const profiles = [
-        { hours: 7.5, skipChance: 0 },     // ~157.5 (Hijau)
-        { hours: 8,   skipChance: 0 },     // ~168 (Hijau)
-        { hours: 5,   skipChance: 0.1 },   // ~95 (Merah)
-        { hours: 9,   skipChance: 0 },     // ~189 (Kuning)
-        { hours: 7.5, skipChance: 0.1 },   // ~142.5 (Hijau)
-        { hours: 4.5, skipChance: 0.15 },  // ~81 (Merah)
-        { hours: 7,   skipChance: 0 },     // ~147 (Hijau)
-        { hours: 9.5, skipChance: 0 },     // ~199.5 (Kuning)
-        { hours: 6.5, skipChance: 0.05 },  // ~130 (Hijau)
-        { hours: 7.5, skipChance: 0.05 },  // ~150 (Hijau)
-        { hours: 5.5, skipChance: 0.12 },  // ~99 (Merah)
-        { hours: 8.5, skipChance: 0 },     // ~178.5 (Kuning)
+        { hours: 7.5, skipChance: 0 },
+        { hours: 8,   skipChance: 0 },
+        { hours: 5,   skipChance: 0.1 },
+        { hours: 9,   skipChance: 0 },
+        { hours: 7.5, skipChance: 0.1 },
+        { hours: 4.5, skipChance: 0.15 },
+        { hours: 7,   skipChance: 0 },
+        { hours: 9.5, skipChance: 0 },
+        { hours: 6.5, skipChance: 0.05 },
+        { hours: 7.5, skipChance: 0.05 },
+        { hours: 5.5, skipChance: 0.12 },
+        { hours: 8.5, skipChance: 0 },
       ];
 
+      const payloads = [];
       state.team.forEach((person, idx) => {
         const prof = profiles[idx];
         for (let d = 1; d <= totalDays; d++) {
           const ds = makeDateStr(m, d);
+          let entry;
           if (FIXED_HOLIDAYS[ds] || isWeekend(m, d)) {
-            setEntry(person.id, ds, { status: 'Libur', hours: 0, inti: FIXED_HOLIDAYS[ds] || '', tambahan: '' }, true);
-            continue;
-          }
-          const roll = ((d * 17 + idx * 13) % 100) / 100;
-          if (roll < prof.skipChance) {
-            const leaveType = roll < 0.04 ? 'Sakit' : (roll < 0.08 ? 'Ijin' : 'Cuti');
-            setEntry(person.id, ds, { status: leaveType, hours: 0, inti: `${leaveType} terencana`, tambahan: '' }, true);
+            entry = { status: 'Libur', hours: 0, inti: FIXED_HOLIDAYS[ds] || '', tambahan: '' };
           } else {
-            const inti = sampleInti[(d + idx) % sampleInti.length];
-            const tambahan = sampleTambahan[(d + idx * 2) % sampleTambahan.length];
-            setEntry(person.id, ds, { status: 'Masuk', hours: prof.hours, inti, tambahan }, true);
+            const roll = ((d * 17 + idx * 13) % 100) / 100;
+            if (roll < prof.skipChance) {
+              const leaveType = roll < 0.04 ? 'Sakit' : (roll < 0.08 ? 'Ijin' : 'Cuti');
+              entry = { status: leaveType, hours: 0, inti: `${leaveType} terencana`, tambahan: '' };
+            } else {
+              const inti = sampleInti[(d + idx) % sampleInti.length];
+              const tambahan = sampleTambahan[(d + idx * 2) % sampleTambahan.length];
+              entry = { status: 'Masuk', hours: prof.hours, inti, tambahan };
+            }
           }
+          setEntry(person.id, ds, entry, { skipSync: true });
+          payloads.push({
+            person_id: person.id,
+            work_date: ds,
+            status: entry.status,
+            hours: entry.hours,
+            inti: entry.inti,
+            tambahan: entry.tambahan,
+            updated_at: new Date().toISOString(),
+          });
         }
       });
 
-      saveState();
+      const ok = await upsertEntriesBatch(payloads);
       closeTeamModal();
       renderActiveView();
-      showToast(`Data contoh ${MONTHS[m]} ${YEAR} berhasil dimuat! (Merah, Hijau & Kuning) 🪄`);
+      if (ok) showToast(`Data contoh ${MONTHS[m]} ${YEAR} berhasil disimpan ke Supabase! 🪄`);
     }
 
     // =========================================================
@@ -1971,23 +2554,51 @@
     }
 
     function importBackupJSON(event) {
+      if (!currentUser.is_admin) return;
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const parsed = JSON.parse(String(reader.result));
           if (!parsed || !Array.isArray(parsed.team) || parsed.team.length !== 12 || typeof parsed.entries !== 'object') {
             showToast('Format file JSON tidak valid.', 'error');
             return;
           }
-          state = parsed;
-          saveState();
+          // Push team & entries to Supabase
+          for (const t of parsed.team) {
+            await sb.from('sikat_team').update({
+              name: String(t.name || `Anggota ${t.id}`),
+              role: String(t.role || `Anggota ${t.id}`),
+              avatar: String(t.avatar || '🌱'),
+              updated_at: new Date().toISOString(),
+            }).eq('id', Number(t.id));
+          }
+          const payloads = [];
+          Object.keys(parsed.entries).forEach(pid => {
+            const pMap = parsed.entries[pid] || {};
+            Object.keys(pMap).forEach(ds => {
+              const e = pMap[ds];
+              payloads.push({
+                person_id: Number(pid),
+                work_date: ds,
+                status: e.status || '',
+                hours: e.hours === '' || e.hours === undefined ? null : round2(Number(e.hours)),
+                inti: e.inti || '',
+                tambahan: e.tambahan || '',
+                updated_at: new Date().toISOString(),
+              });
+            });
+          });
+          await upsertEntriesBatch(payloads);
+          await fetchAllFromSupabase();
+          updateHeaderUserBadge();
           closeTeamModal();
           renderActiveView();
-          showToast('Data berhasil dipulihkan dari Backup JSON! 🎉');
+          showToast('Data berhasil dipulihkan ke Supabase dari Backup JSON! 🎉');
         } catch (err) {
-          showToast('Gagal membaca file JSON.', 'error');
+          console.error(err);
+          showToast('Gagal memulihkan file JSON ke Supabase.', 'error');
         }
       };
       reader.readAsText(file);
@@ -2187,12 +2798,36 @@
       }, 2800);
     }
 
+    // Flush pending cloud writes before tab closes
+    window.addEventListener('beforeunload', (e) => {
+      if (pendingSyncTimers.size > 0) {
+        flushPendingSyncs();
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
     // =========================================================
     // BOOTSTRAP
     // =========================================================
-    loadState();
-    initMonthSelect();
-    switchView('daily');
+    async function bootstrap() {
+      initMonthSelect();
+      try {
+        const { data, error } = await sb.auth.getSession();
+        if (error) throw error;
+        if (data && data.session) {
+          currentSession = data.session;
+          await onSessionReady(true);
+        } else {
+          showLoginScreen();
+        }
+      } catch (err) {
+        console.error('Bootstrap error:', err);
+        showLoginScreen('Gagal menghubungi Supabase. Periksa koneksi internet Anda.');
+      }
+    }
+
+    bootstrap();
   </script>
 </body>
 </html>
