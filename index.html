@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" translate="no">
 <head>
   <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIKAT - Sistem Informasi Kerja Anggota Terpadu 2027</title>
   <link rel="icon" type="image/png" href="logo-kaltim.png" />
@@ -887,19 +888,20 @@
       '🍓', '🥑', '🐝', '🐢', '🐥', '🦄'
     ];
 
+    // Nama resmi 12 anggota (NIP sengaja tidak disimpan di file publik — diatur di Supabase)
     const DEFAULT_TEAM = [
-      { id: 1,  name: 'Rina Marlina',     role: 'Anggota 1',  avatar: '🌸' },
-      { id: 2,  name: 'Budi Santoso',     role: 'Anggota 2',  avatar: '🐸' },
-      { id: 3,  name: 'Siti Rahma',       role: 'Anggota 3',  avatar: '🐱' },
-      { id: 4,  name: 'Andi Pratama',     role: 'Anggota 4',  avatar: '🦊' },
-      { id: 5,  name: 'Dewi Lestari',     role: 'Anggota 5',  avatar: '🐰' },
-      { id: 6,  name: 'Fajar Nugroho',    role: 'Anggota 6',  avatar: '🐻' },
-      { id: 7,  name: 'Nadia Putri',      role: 'Anggota 7',  avatar: '🦋' },
-      { id: 8,  name: 'Rizky Hidayat',    role: 'Anggota 8',  avatar: '🐼' },
-      { id: 9,  name: 'Ayu Wulandari',    role: 'Anggota 9',  avatar: '🌻' },
-      { id: 10, name: 'Dimas Saputra',    role: 'Anggota 10', avatar: '🐨' },
-      { id: 11, name: 'Fitri Handayani',  role: 'Anggota 11', avatar: '🍀' },
-      { id: 12, name: 'Galih Permana',    role: 'Anggota 12', avatar: '🐢' },
+      { id: 1,  name: 'Nur Chamim,SP.MP',     role: 'Admin',   avatar: '🌿', is_admin: true },
+      { id: 2,  name: 'D.Novandi,SP.MP',      role: 'Admin',   avatar: '👑', is_admin: true },
+      { id: 3,  name: 'Sigit Susanto Wibowo', role: 'Anggota', avatar: '🦊', is_admin: false },
+      { id: 4,  name: 'Siti Hadizah,S.Si.',   role: 'Anggota', avatar: '🌸', is_admin: false },
+      { id: 5,  name: 'Liyawati,S.Si',        role: 'Anggota', avatar: '🦋', is_admin: false },
+      { id: 6,  name: 'Didik Haryanto,A.Md.', role: 'Anggota', avatar: '🐻', is_admin: false },
+      { id: 7,  name: 'Fridolin Nino Tito',   role: 'Anggota', avatar: '🐼', is_admin: false },
+      { id: 8,  name: 'Adi Sanjaya',          role: 'Anggota', avatar: '🐯', is_admin: false },
+      { id: 9,  name: 'Septian Dwi Cahyo',    role: 'Anggota', avatar: '🐨', is_admin: false },
+      { id: 10, name: 'Didik Dwi Yulianto',   role: 'Anggota', avatar: '🍀', is_admin: false },
+      { id: 11, name: 'Supanto',              role: 'Anggota', avatar: '🌻', is_admin: false },
+      { id: 12, name: 'Suryadi',              role: 'Anggota', avatar: '🐢', is_admin: false },
     ];
 
     // =========================================================
@@ -3459,7 +3461,7 @@
       document.getElementById('teamModalTitle').textContent = isAdm ? '👥 Kelola 12 Anggota & Data' : '👤 Profil & Akun Saya';
       document.getElementById('teamModalSubtitle').textContent = isAdm
         ? 'Super Admin dapat mengelola seluruh 12 anggota, foto profil, dan data.'
-        : 'Ubah foto pribadi, nama/jabatan, password, atau backup data Anda.';
+        : 'Ubah foto pribadi & password Anda. Nama resmi dikunci oleh Admin.';
       document.getElementById('teamEditorHeading').textContent = isAdm ? 'Daftar 12 Anggota' : 'Profil Saya';
       document.getElementById('btnLoadDemo').classList.toggle('hidden', !isAdm);
       document.getElementById('lblRestoreJson').classList.toggle('hidden', !isAdm);
@@ -3481,7 +3483,8 @@
       const list = document.getElementById('teamEditorList');
       list.innerHTML = state.team.map((p, idx) => {
         const editable = canEditPerson(p.id);
-        const dis = editable ? '' : 'disabled';
+        const canEditIdentity = currentUser.is_admin;
+        const idDis = canEditIdentity ? '' : 'disabled';
         const isMe = currentUser.personId === p.id;
         const draftAv = ui.teamAvatarDrafts[p.id] ?? p.avatar ?? '🌱';
         const hasPhoto = isImageAvatar(draftAv);
@@ -3511,13 +3514,13 @@
             </div>
             <div class="flex-1 min-w-0 space-y-1.5">
               <div class="flex items-center gap-1.5">
-                <input type="text" id="tm-name-${idx}" ${dis} value="${escapeHtml(p.name)}" placeholder="Nama anggota..."
-                  class="w-full text-xs sm:text-sm font-bold text-emerald-950 bg-white border border-emerald-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-500 disabled:cursor-not-allowed" />
+                <input type="text" id="tm-name-${idx}" ${idDis} value="${escapeHtml(p.name)}" placeholder="Nama anggota..."
+                  class="w-full text-xs sm:text-sm font-bold text-emerald-950 bg-white border border-emerald-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-500 disabled:bg-emerald-50/70 disabled:text-emerald-900 disabled:cursor-not-allowed" />
                 ${isMe ? '<span class="text-[9px] font-extrabold bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded-full shrink-0">Saya</span>' : ''}
               </div>
               <div class="flex items-center gap-1.5">
-                <input type="text" id="tm-role-${idx}" ${dis} value="${escapeHtml(p.role)}" placeholder="Jabatan / Unit..."
-                  class="flex-1 min-w-0 text-xs text-emerald-700 bg-white border border-emerald-100 rounded-xl px-2.5 py-1 focus:outline-none focus:border-emerald-400 disabled:cursor-not-allowed" />
+                <input type="text" id="tm-role-${idx}" ${idDis} value="${escapeHtml(p.role)}" placeholder="Jabatan / Unit..."
+                  class="flex-1 min-w-0 text-xs text-emerald-700 bg-white border border-emerald-100 rounded-xl px-2.5 py-1 focus:outline-none focus:border-emerald-400 disabled:bg-emerald-50/70 disabled:cursor-not-allowed" />
                 ${editable
                   ? `<select id="tm-emoji-${idx}" title="Atau pilih emoji" onchange="handleEmojiPick(${p.id}, ${idx}, this.value)"
                       class="w-11 h-7 text-sm text-center rounded-lg bg-white border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer shrink-0">
@@ -3526,7 +3529,7 @@
                   : ''
                 }
               </div>
-              ${editable ? `<p class="text-[10px] text-emerald-600/80">Klik <strong>📷 Foto</strong> untuk unggah foto pribadi (otomatis dikecilkan &amp; dipotong kotak).</p>` : ''}
+              ${editable ? `<p class="text-[10px] text-emerald-600/80">${canEditIdentity ? 'Klik <strong>📷 Foto</strong> untuk unggah foto pribadi.' : 'Klik <strong>📷 Foto</strong> untuk ganti foto pribadi. Nama resmi dikunci Admin.'}</p>` : ''}
             </div>
           </div>
         `;
@@ -3577,10 +3580,15 @@
       const updates = [];
       state.team.forEach((p, idx) => {
         if (!canEditPerson(p.id)) return;
-        const name = document.getElementById(`tm-name-${idx}`).value.trim() || `Anggota ${p.id}`;
-        const role = document.getElementById(`tm-role-${idx}`).value.trim() || `Anggota ${p.id}`;
         const avatar = ui.teamAvatarDrafts[p.id] || p.avatar || '🌱';
-        updates.push({ id: p.id, name, role, avatar, updated_at: new Date().toISOString() });
+        if (currentUser.is_admin) {
+          const name = document.getElementById(`tm-name-${idx}`).value.trim() || p.name;
+          const role = document.getElementById(`tm-role-${idx}`).value.trim() || p.role;
+          updates.push({ id: p.id, name, role, avatar, updated_at: new Date().toISOString() });
+        } else {
+          // Non-admin only updates their own avatar/photo; official name & role stay locked
+          updates.push({ id: p.id, name: p.name, role: p.role, avatar, updated_at: new Date().toISOString() });
+        }
       });
 
       if (updates.length === 0) {
@@ -3590,15 +3598,20 @@
 
       try {
         for (const u of updates) {
+          const patch = currentUser.is_admin
+            ? { name: u.name, role: u.role, avatar: u.avatar, updated_at: u.updated_at }
+            : { avatar: u.avatar, updated_at: u.updated_at };
           const { error } = await sb
             .from('sikat_team')
-            .update({ name: u.name, role: u.role, avatar: u.avatar, updated_at: u.updated_at })
+            .update(patch)
             .eq('id', u.id);
           if (error) throw error;
           const target = state.team.find(p => p.id === u.id);
           if (target) {
-            target.name = u.name;
-            target.role = u.role;
+            if (currentUser.is_admin) {
+              target.name = u.name;
+              target.role = u.role;
+            }
             target.avatar = u.avatar;
           }
         }
