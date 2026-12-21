@@ -414,8 +414,8 @@
       <!-- Daily Table View -->
       <div id="dailyTableContainer" class="bg-white rounded-3xl shadow-card border border-emerald-100 overflow-hidden">
         <div class="px-4 py-2.5 bg-emerald-50/80 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-emerald-700">
-          <span>💡 Setiap hari tersedia minimal <strong>5 pekerjaan Tupoksi Inti</strong> &amp; <strong>5 Tupoksi Tambahan</strong> — isi jam di samping tiap pekerjaan, maka <strong>Jam Kerja otomatis dijumlahkan</strong>!</span>
-          <span class="text-emerald-600">Klik <strong>+ Tambah</strong> jika lebih dari 5 pekerjaan.</span>
+          <span>💡 Tiap pekerjaan punya tombol <strong>📷 Foto</strong> &amp; <strong>📎 Upload</strong> — otomatis jadi <strong>link bukti dukung</strong> siap <strong>📋 Copy</strong> untuk e-Kinerja!</span>
+          <span class="text-emerald-600">Isi jam di tiap tupoksi → Total Jam otomatis dijumlahkan.</span>
         </div>
         <div class="overflow-x-auto max-h-[72vh] table-sticky">
           <table class="w-full text-sm border-collapse min-w-[1180px]">
@@ -652,18 +652,28 @@
         <!-- Bukti Dukung (Link e-Kinerja) -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="dayModalBukti" class="text-xs font-bold text-emerald-800">🔗 Link Bukti Dukung (untuk e-Kinerja)</label>
-            <span class="text-[10px] font-semibold text-emerald-600">Google Drive / Docs / Cloud</span>
+            <label for="dayModalBukti" class="text-xs font-bold text-emerald-800">🔗 Link Bukti Dukung Umum (e-Kinerja)</label>
+            <span class="text-[10px] font-semibold text-emerald-600">Foto / PDF / Dokumen / Link Drive</span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <input type="text" id="dayModalBukti" placeholder="https://drive.google.com/..."
-              class="flex-1 min-w-0 text-sm rounded-2xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none px-3 py-2.5 bg-emerald-50/30 placeholder:text-emerald-400" />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input type="text" id="dayModalBukti" placeholder="https://drive.google.com/... atau upload file"
+              class="flex-1 min-w-[180px] text-sm rounded-2xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none px-3 py-2 bg-emerald-50/30 placeholder:text-emerald-400 disabled:opacity-75" />
+            <label id="lblModalBuktiCam" title="Foto bukti dukung dengan kamera"
+              class="shrink-0 text-xs font-bold px-2.5 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer active:scale-95">
+              📷
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleModalGeneralBuktiUpload(event)" />
+            </label>
+            <label id="lblModalBuktiFile" title="Upload dokumen / foto bukti dukung"
+              class="shrink-0 text-xs font-bold px-2.5 py-2 rounded-2xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer active:scale-95">
+              📎
+              <input type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar" class="hidden" onchange="handleModalGeneralBuktiUpload(event)" />
+            </label>
             <button type="button" onclick="copyModalEvidence()" title="Salin link untuk e-Kinerja"
-              class="shrink-0 text-xs font-bold px-3 py-2.5 rounded-2xl bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition active:scale-95">
+              class="shrink-0 text-xs font-bold px-3 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition active:scale-95">
               📋 Salin
             </button>
             <button type="button" onclick="openModalEvidence()" title="Buka link di tab baru"
-              class="shrink-0 text-xs font-bold px-3 py-2.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 transition active:scale-95">
+              class="shrink-0 text-xs font-bold px-3 py-2 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 transition active:scale-95">
               ↗
             </button>
           </div>
@@ -784,6 +794,8 @@
     // Supabase public client config (aman di browser — dilindungi Auth + RLS di server)
     const SUPABASE_URL = 'https://qicynjxelodsylehlnoc.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_t5fiMlNLyJ7VPPKBy6I0_Q_cQgbgru7';
+    const BUKTI_BUCKET = 'sikat-bukti';
+    const MAX_BUKTI_BYTES = 10 * 1024 * 1024; // 10 MB
     const NIP_EMAIL_DOMAIN = 'sikat.local';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
@@ -965,6 +977,7 @@
         return raw.map(it => ({
           text: String(it?.text ?? ''),
           hours: normalizeTaskHour(it?.hours),
+          bukti: String(it?.bukti ?? ''),
         }));
       }
       const s = String(raw ?? '').trim();
@@ -976,13 +989,14 @@
             return parsed.map(it => ({
               text: String(it?.text ?? ''),
               hours: normalizeTaskHour(it?.hours),
+              bukti: String(it?.bukti ?? ''),
             }));
           }
         } catch (err) {
           // Fallback to legacy plain text
         }
       }
-      return [{ text: s, hours: '' }];
+      return [{ text: s, hours: '', bukti: '' }];
     }
 
     function getPaddedTaskItems(personId, dateStr, field) {
@@ -991,20 +1005,35 @@
       const key = `${personId}|${dateStr}|${field}`;
       const minRows = Math.max(MIN_TASK_ROWS, ui.extraTaskRows[key] || MIN_TASK_ROWS, items.length);
       while (items.length < minRows) {
-        items.push({ text: '', hours: '' });
+        items.push({ text: '', hours: '', bukti: '' });
       }
       return items;
     }
 
     function serializeTaskItems(items) {
       const cleaned = (items || [])
-        .map(it => ({
-          text: String(it?.text ?? '').trim(),
-          hours: normalizeTaskHour(it?.hours),
-        }))
-        .filter(it => it.text !== '' || (it.hours !== '' && Number(it.hours) > 0));
+        .map(it => {
+          const obj = {
+            text: String(it?.text ?? '').trim(),
+            hours: normalizeTaskHour(it?.hours),
+          };
+          const b = String(it?.bukti ?? '').trim();
+          if (b) obj.bukti = b;
+          return obj;
+        })
+        .filter(it => it.text !== '' || (it.hours !== '' && Number(it.hours) > 0) || Boolean(it.bukti));
       if (cleaned.length === 0) return '';
       return JSON.stringify(cleaned);
+    }
+
+    function countTaskEvidence(raw) {
+      return parseTaskItems(raw).filter(it => String(it.bukti || '').trim() !== '').length;
+    }
+
+    function hasAnyEvidence(entry) {
+      return Boolean(String(entry?.bukti_dukung || '').trim())
+        || countTaskEvidence(entry?.inti) > 0
+        || countTaskEvidence(entry?.tambahan) > 0;
     }
 
     function sumTaskHours(raw) {
@@ -1019,17 +1048,237 @@
     }
 
     function countTaskItems(raw) {
-      return parseTaskItems(raw).filter(it => String(it.text || '').trim() !== '' || (it.hours !== '' && Number(it.hours) > 0)).length;
+      return parseTaskItems(raw).filter(it => String(it.text || '').trim() !== '' || (it.hours !== '' && Number(it.hours) > 0) || String(it.bukti || '').trim() !== '').length;
     }
 
     function formatTasksPlainText(raw) {
-      const items = parseTaskItems(raw).filter(it => String(it.text || '').trim() !== '' || (it.hours !== '' && Number(it.hours) > 0));
+      const items = parseTaskItems(raw).filter(it => String(it.text || '').trim() !== '' || (it.hours !== '' && Number(it.hours) > 0) || String(it.bukti || '').trim() !== '');
       if (items.length === 0) return '';
       return items.map((it, i) => {
         const label = String(it.text || '').trim() || '(Tanpa keterangan)';
         const h = it.hours !== '' && Number(it.hours) > 0 ? ` (${fmtNum(it.hours)} jam)` : '';
-        return `${i + 1}. ${label}${h}`;
+        const b = String(it.bukti || '').trim() ? ` [Bukti: ${String(it.bukti).trim()}]` : '';
+        return `${i + 1}. ${label}${h}${b}`;
       }).join(' | ');
+    }
+
+    // =========================================================
+    // SUPABASE STORAGE UPLOAD (Foto Kamera / Dokumen -> Link)
+    // =========================================================
+    function compressPhotoForEvidence(file, maxDim = 1600, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca foto.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(file); // fallback: upload original
+          img.onload = () => {
+            try {
+              let w = img.width;
+              let h = img.height;
+              if (w <= maxDim && h <= maxDim && file.size <= 700 * 1024) {
+                resolve(file);
+                return;
+              }
+              const ratio = Math.min(1, maxDim / Math.max(w, h));
+              w = Math.max(1, Math.round(w * ratio));
+              h = Math.max(1, Math.round(h * ratio));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              canvas.toBlob(blob => {
+                if (!blob) resolve(file);
+                else resolve(blob);
+              }, 'image/jpeg', quality);
+            } catch (e) {
+              resolve(file);
+            }
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function sanitizeFilenamePart(name) {
+      return String(name || 'bukti')
+        .toLowerCase()
+        .replace(/\.[^.]+$/, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 40) || 'bukti';
+    }
+
+    async function uploadEvidenceFileToSupabase(file, personId, dateStr, labelTag) {
+      if (!file) throw new Error('File tidak ditemukan.');
+      if (file.size > MAX_BUKTI_BYTES) {
+        throw new Error('Ukuran file maksimal 10 MB.');
+      }
+
+      const isImage = /^image\//i.test(file.type || '');
+      let uploadBody = file;
+      let contentType = file.type || 'application/octet-stream';
+      let ext = (String(file.name || '').match(/\.([a-z0-9]{1,8})$/i)?.[1] || '').toLowerCase();
+
+      if (isImage) {
+        uploadBody = await compressPhotoForEvidence(file);
+        if (uploadBody !== file) {
+          contentType = 'image/jpeg';
+          ext = 'jpg';
+        } else if (!ext) {
+          ext = 'jpg';
+        }
+      } else if (!ext) {
+        ext = 'bin';
+      }
+
+      const safeBase = sanitizeFilenamePart(file.name || labelTag);
+      const stamp = Date.now();
+      const path = `${personId}/${dateStr}/${labelTag}-${stamp}-${safeBase}.${ext}`;
+
+      setCloudIndicator('saving', 'Mengupload bukti...');
+      const { error } = await sb.storage
+        .from(BUKTI_BUCKET)
+        .upload(path, uploadBody, {
+          contentType,
+          upsert: false,
+          cacheControl: '31536000',
+        });
+
+      if (error) {
+        setCloudIndicator('error', 'Upload gagal');
+        const msg = String(error.message || '');
+        if (/bucket.*not found/i.test(msg)) {
+          throw new Error('Bucket penyimpanan "sikat-bukti" belum dibuat di Supabase Storage. Jalankan SQL setup Storage terlebih dahulu.');
+        }
+        if (/row-level security|permission|not authorized/i.test(msg)) {
+          throw new Error('Izin upload ditolak oleh Storage policy. Pastikan SQL policy bucket "sikat-bukti" sudah dijalankan.');
+        }
+        throw new Error(`Upload gagal: ${msg}`);
+      }
+
+      const { data: pubData } = sb.storage.from(BUKTI_BUCKET).getPublicUrl(path);
+      const url = pubData?.publicUrl || '';
+      if (!url) throw new Error('Gagal mendapatkan link publik bukti dukung.');
+      setCloudIndicator('ok', 'Bukti terunggah ✓');
+      return url;
+    }
+
+    async function handleTaskEvidenceUpload(dateStr, field, idx, event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || !canEditPerson(ui.personId)) return;
+      showToast(`Mengupload "${file.name}"...`, 'info');
+      try {
+        const url = await uploadEvidenceFileToSupabase(file, ui.personId, dateStr, `${field}-${idx + 1}`);
+        const cur = getEntry(ui.personId, dateStr);
+        const items = getPaddedTaskItems(ui.personId, dateStr, field);
+        while (items.length <= idx) items.push({ text: '', hours: '', bukti: '' });
+        items[idx].bukti = url;
+
+        const patch = {};
+        patch[field] = serializeTaskItems(items);
+        if (!cur.status) patch.status = 'Masuk';
+        setEntry(ui.personId, dateStr, patch, { immediate: true });
+        renderDailyView();
+        showToast('Bukti dukung terunggah! Klik 📋 Copy untuk e-Kinerja ✨');
+      } catch (err) {
+        showToast(err?.message || 'Gagal mengupload bukti dukung.', 'error');
+      }
+    }
+
+    function clearTaskEvidence(dateStr, field, idx) {
+      if (!canEditPerson(ui.personId)) return;
+      const items = getPaddedTaskItems(ui.personId, dateStr, field);
+      if (!items[idx]) return;
+      items[idx].bukti = '';
+      const patch = {};
+      patch[field] = serializeTaskItems(items);
+      setEntry(ui.personId, dateStr, patch, { immediate: true });
+      renderDailyView();
+      showToast('Link bukti dukung dihapus dari pekerjaan ini.');
+    }
+
+    function copyTaskEvidenceLink(dateStr, field, idx) {
+      const items = getPaddedTaskItems(ui.personId, dateStr, field);
+      const url = String(items[idx]?.bukti || '').trim();
+      copyTextToClipboard(url, '📋 Link bukti dukung pekerjaan disalin untuk e-Kinerja!');
+    }
+
+    function openTaskEvidenceLink(dateStr, field, idx) {
+      const items = getPaddedTaskItems(ui.personId, dateStr, field);
+      const url = normalizeEvidenceUrl(items[idx]?.bukti);
+      if (!url) {
+        showToast('Link bukti dukung belum valid.', 'info');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    async function handleGeneralBuktiUpload(dateStr, event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || !canEditPerson(ui.personId)) return;
+      showToast(`Mengupload "${file.name}"...`, 'info');
+      try {
+        const url = await uploadEvidenceFileToSupabase(file, ui.personId, dateStr, 'umum');
+        setEntry(ui.personId, dateStr, { bukti_dukung: url }, { immediate: true });
+        renderDailyView();
+        showToast('Bukti dukung harian terunggah! Siap 📋 Copy untuk e-Kinerja ✨');
+      } catch (err) {
+        showToast(err?.message || 'Gagal mengupload bukti dukung.', 'error');
+      }
+    }
+
+    async function handleModalTaskEvidenceUpload(field, idx, event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || !ui.modalDateStr || !canEditPerson(ui.personId)) return;
+      showToast(`Mengupload "${file.name}"...`, 'info');
+      try {
+        const url = await uploadEvidenceFileToSupabase(file, ui.personId, ui.modalDateStr, `${field}-${idx + 1}`);
+        const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
+        while (items.length <= idx) items.push({ text: '', hours: '', bukti: '' });
+        items[idx].bukti = url;
+        renderModalTaskList(field);
+        saveDayModal(true);
+        showToast('Bukti dukung pekerjaan terunggah! Klik 📋 untuk menyalin.');
+      } catch (err) {
+        showToast(err?.message || 'Gagal mengupload bukti dukung.', 'error');
+      }
+    }
+
+    function clearModalTaskEvidence(field, idx) {
+      if (!canEditPerson(ui.personId)) return;
+      const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
+      if (!items[idx]) return;
+      items[idx].bukti = '';
+      renderModalTaskList(field);
+    }
+
+    function copyModalTaskEvidence(field, idx) {
+      const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
+      const url = String(items[idx]?.bukti || '').trim();
+      copyTextToClipboard(url, '📋 Link bukti dukung disalin untuk e-Kinerja!');
+    }
+
+    async function handleModalGeneralBuktiUpload(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || !ui.modalDateStr || !canEditPerson(ui.personId)) return;
+      showToast(`Mengupload "${file.name}"...`, 'info');
+      try {
+        const url = await uploadEvidenceFileToSupabase(file, ui.personId, ui.modalDateStr, 'umum');
+        document.getElementById('dayModalBukti').value = url;
+        saveDayModal(true);
+        showToast('Bukti dukung umum terunggah! Siap 📋 Salin untuk e-Kinerja.');
+      } catch (err) {
+        showToast(err?.message || 'Gagal mengupload bukti dukung.', 'error');
+      }
     }
 
     function formatTasksSummaryShort(raw) {
@@ -1741,7 +1990,7 @@
         }
         tupoksiIntiCount += countTaskItems(e.inti);
         tupoksiTambahanCount += countTaskItems(e.tambahan);
-        if (String(e.bukti_dukung || '').trim()) buktiCount++;
+        buktiCount += countTaskEvidence(e.inti) + countTaskEvidence(e.tambahan) + (String(e.bukti_dukung || '').trim() ? 1 : 0);
       }
 
       hours = round2(hours);
@@ -2031,7 +2280,7 @@
       if (ui.dailyFilter === 'Masuk') return entry.status === 'Masuk';
       if (ui.dailyFilter === 'remote') return entry.status === 'WFH' || entry.status === 'WFA';
       if (ui.dailyFilter === 'empty') {
-        return !entry.status && !entry.hours && countTaskItems(entry.inti) === 0 && countTaskItems(entry.tambahan) === 0 && !String(entry.bukti_dukung || '').trim();
+        return !entry.status && !entry.hours && countTaskItems(entry.inti) === 0 && countTaskItems(entry.tambahan) === 0 && !hasAnyEvidence(entry);
       }
       if (ui.dailyFilter === 'leave') {
         return ['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(entry.status);
@@ -2077,27 +2326,64 @@
           const addBtnCls = isInti ? 'text-emerald-700 hover:bg-emerald-100 border-emerald-200' : 'text-teal-700 hover:bg-teal-100 border-teal-200';
           const placeholder = isInti ? 'Pekerjaan inti' : 'Pekerjaan tambahan';
           return `
-            <div class="space-y-1">
-              ${items.map((it, idx) => `
-                <div class="flex items-center gap-1">
-                  <span class="w-4 h-6 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0 ${numCls}">${idx + 1}</span>
-                  <input type="text" ${disAttr}
-                    value="${escapeHtml(it.text)}"
-                    placeholder="${editable ? `${placeholder} ${idx + 1}...` : '—'}"
-                    aria-label="${placeholder} ${idx + 1} tanggal ${ds}"
-                    oninput="handleTaskItemInput('${ds}', '${field}', ${idx}, 'text', this.value)"
-                    class="flex-1 min-w-0 h-7 text-[11px] rounded-lg border border-emerald-200/80 bg-white/95 focus:bg-white ${focusCls} focus:ring-2 focus:outline-none px-2 placeholder:text-emerald-300 ${disCls}" />
-                  <div class="relative shrink-0 w-[56px]">
-                    <input type="number" ${disAttr} step="0.5" min="0" max="24"
-                      value="${it.hours === '' ? '' : it.hours}"
-                      placeholder="0"
-                      aria-label="Jam ${placeholder} ${idx + 1} tanggal ${ds}"
-                      oninput="handleTaskItemInput('${ds}', '${field}', ${idx}, 'hours', this.value)"
-                      class="no-spin w-full h-7 text-center text-[11px] font-display font-bold rounded-lg border border-emerald-200/90 bg-white/95 focus:bg-white ${focusCls} focus:ring-2 focus:outline-none pr-3 pl-1 text-emerald-900 placeholder:text-emerald-300 ${disCls}" />
-                    <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] font-bold text-emerald-500 pointer-events-none">j</span>
+            <div class="space-y-1.5">
+              ${items.map((it, idx) => {
+                const hasB = Boolean(String(it.bukti || '').trim());
+                return `
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-1">
+                    <span class="w-4 h-7 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0 ${numCls}">${idx + 1}</span>
+                    <input type="text" ${disAttr}
+                      value="${escapeHtml(it.text)}"
+                      placeholder="${editable ? `${placeholder} ${idx + 1}...` : '—'}"
+                      aria-label="${placeholder} ${idx + 1} tanggal ${ds}"
+                      oninput="handleTaskItemInput('${ds}', '${field}', ${idx}, 'text', this.value)"
+                      class="flex-1 min-w-0 h-7 text-[11px] rounded-lg border border-emerald-200/80 bg-white/95 focus:bg-white ${focusCls} focus:ring-2 focus:outline-none px-2 placeholder:text-emerald-300 ${disCls}" />
+                    <div class="relative shrink-0 w-[52px]">
+                      <input type="number" ${disAttr} step="0.5" min="0" max="24"
+                        value="${it.hours === '' ? '' : it.hours}"
+                        placeholder="0"
+                        aria-label="Jam ${placeholder} ${idx + 1} tanggal ${ds}"
+                        oninput="handleTaskItemInput('${ds}', '${field}', ${idx}, 'hours', this.value)"
+                        class="no-spin w-full h-7 text-center text-[11px] font-display font-bold rounded-lg border border-emerald-200/90 bg-white/95 focus:bg-white ${focusCls} focus:ring-2 focus:outline-none pr-3 pl-1 text-emerald-900 placeholder:text-emerald-300 ${disCls}" />
+                      <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] font-bold text-emerald-500 pointer-events-none">j</span>
+                    </div>
+                    ${editable ? `
+                      <label title="Foto hasil kerja dengan kamera" class="w-6 h-7 shrink-0 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-center text-[11px] cursor-pointer active:scale-95 transition">
+                        📷
+                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleTaskEvidenceUpload('${ds}', '${field}', ${idx}, event)" />
+                      </label>
+                      <label title="Upload dokumen / foto bukti dukung" class="w-6 h-7 shrink-0 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 flex items-center justify-center text-[11px] cursor-pointer active:scale-95 transition">
+                        📎
+                        <input type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar" class="hidden" onchange="handleTaskEvidenceUpload('${ds}', '${field}', ${idx}, event)" />
+                      </label>
+                    ` : ''}
                   </div>
+                  ${hasB ? `
+                    <div class="flex items-center gap-1 pl-5">
+                      <a href="${escapeHtml(normalizeEvidenceUrl(it.bukti) || '#')}" target="_blank" rel="noopener noreferrer"
+                        class="flex-1 min-w-0 truncate text-[10px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-md px-1.5 py-0.5 transition">
+                        🔗 ${escapeHtml(it.bukti)}
+                      </a>
+                      <button type="button" onclick="copyTaskEvidenceLink('${ds}', '${field}', ${idx})" title="Copy link bukti untuk e-Kinerja"
+                        class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition">
+                        📋 Copy
+                      </button>
+                      <button type="button" onclick="openTaskEvidenceLink('${ds}', '${field}', ${idx})" title="Buka bukti dukung"
+                        class="shrink-0 text-[10px] font-bold px-1 py-0.5 rounded-md bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 transition">
+                        ↗
+                      </button>
+                      ${editable ? `
+                        <button type="button" onclick="clearTaskEvidence('${ds}', '${field}', ${idx})" title="Hapus link bukti ini"
+                          class="shrink-0 text-[10px] font-bold px-1 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">
+                          ✕
+                        </button>
+                      ` : ''}
+                    </div>
+                  ` : ''}
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
               <div class="flex items-center justify-between pt-0.5">
                 <span id="sub-${field}-${ds}" class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${subBadgeCls}">
                   Subtotal: ${fmtNum(subtotal)} j
@@ -2180,20 +2466,34 @@
             </td>
 
             <td class="py-2.5 px-2">
-              <div class="flex items-center gap-1">
-                <input type="text" ${disAttr} placeholder="${editable ? 'https://drive.google.com/...' : '—'}"
-                  aria-label="Bukti dukung ${ds}"
-                  value="${escapeHtml(entry.bukti_dukung || '')}"
-                  oninput="handleInlineChange('${ds}', 'bukti_dukung', this.value)"
-                  class="flex-1 min-w-0 h-8 text-[11px] rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2 placeholder:text-emerald-300 ${disCls}" />
-                <button type="button" onclick="copyEvidenceLink('${ds}')" title="Copy link untuk e-Kinerja"
-                  class="w-7 h-8 shrink-0 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition inline-flex items-center justify-center text-xs active:scale-95">
-                  📋
-                </button>
-                <button type="button" onclick="openEvidenceLink('${ds}')" title="Buka link di tab baru"
-                  class="w-7 h-8 shrink-0 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 transition inline-flex items-center justify-center text-xs font-bold active:scale-95">
-                  ↗
-                </button>
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-1">
+                  <input type="text" ${disAttr} placeholder="${editable ? 'https://... atau upload' : '—'}"
+                    aria-label="Bukti dukung ${ds}"
+                    value="${escapeHtml(entry.bukti_dukung || '')}"
+                    oninput="handleInlineChange('${ds}', 'bukti_dukung', this.value)"
+                    class="flex-1 min-w-0 h-8 text-[11px] rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2 placeholder:text-emerald-300 ${disCls}" />
+                  <button type="button" onclick="copyEvidenceLink('${ds}')" title="Copy link untuk e-Kinerja"
+                    class="w-7 h-8 shrink-0 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition inline-flex items-center justify-center text-xs active:scale-95">
+                    📋
+                  </button>
+                  <button type="button" onclick="openEvidenceLink('${ds}')" title="Buka link di tab baru"
+                    class="w-7 h-8 shrink-0 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 transition inline-flex items-center justify-center text-xs font-bold active:scale-95">
+                    ↗
+                  </button>
+                </div>
+                ${editable ? `
+                  <div class="flex items-center gap-1">
+                    <label title="Foto bukti dukung umum dengan kamera" class="flex-1 text-center text-[10px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg py-1 cursor-pointer transition">
+                      📷 Foto
+                      <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleGeneralBuktiUpload('${ds}', event)" />
+                    </label>
+                    <label title="Upload dokumen / foto umum" class="flex-1 text-center text-[10px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg py-1 cursor-pointer transition">
+                      📎 Upload
+                      <input type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar" class="hidden" onchange="handleGeneralBuktiUpload('${ds}', event)" />
+                    </label>
+                  </div>
+                ` : ''}
               </div>
             </td>
 
@@ -2377,7 +2677,7 @@
             <div class="flex items-start justify-between gap-1">
               <span class="font-display font-bold text-xs sm:text-sm leading-none ${holidayName || weekend ? 'text-rose-600' : 'text-emerald-900'}">${d}</span>
               <span class="inline-flex items-center gap-0.5">
-                ${String(entry.bukti_dukung || '').trim() ? `<span class="text-[11px] leading-none" title="Ada bukti dukung">🔗</span>` : ''}
+                ${hasAnyEvidence(entry) ? `<span class="text-[11px] leading-none" title="Ada bukti dukung">🔗</span>` : ''}
                 ${entry.status ? `<span class="text-xs sm:text-sm leading-none" title="${entry.status}">${stStyle.emoji}</span>` : ''}
               </span>
             </div>
@@ -2815,6 +3115,8 @@
       document.getElementById('btnAddModalTambahan').classList.toggle('hidden', !editable);
       document.getElementById('dayModalBukti').value = entry.bukti_dukung || '';
       document.getElementById('dayModalBukti').disabled = !editable;
+      document.getElementById('lblModalBuktiCam').classList.toggle('hidden', !editable);
+      document.getElementById('lblModalBuktiFile').classList.toggle('hidden', !editable);
       document.getElementById('btnDayModalClear').classList.toggle('hidden', !editable);
       document.getElementById('btnDayModalSave').textContent = editable ? 'Simpan ✓' : 'Tutup';
       renderDayModalStatusButtons();
@@ -2836,24 +3138,57 @@
       const box = document.getElementById(isInti ? 'dayModalIntiList' : 'dayModalTambahanList');
       const numCls = isInti ? 'bg-emerald-100 text-emerald-800' : 'bg-teal-100 text-teal-800';
       const placeholder = isInti ? 'Pekerjaan inti' : 'Pekerjaan tambahan';
-      box.innerHTML = items.map((it, idx) => `
-        <div class="flex items-center gap-1.5">
-          <span class="w-6 h-8 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 ${numCls}">${idx + 1}</span>
-          <input type="text" ${disAttr}
-            value="${escapeHtml(it.text)}"
-            placeholder="${editable ? `${placeholder} ${idx + 1}...` : '—'}"
-            oninput="handleModalTaskInput('${field}', ${idx}, 'text', this.value)"
-            class="flex-1 min-w-0 h-8 text-xs sm:text-sm rounded-xl border border-emerald-200 bg-white px-2.5 focus:outline-none focus:border-emerald-500 disabled:opacity-75 disabled:cursor-not-allowed" />
-          <div class="relative shrink-0 w-[68px]">
-            <input type="number" ${disAttr} step="0.5" min="0" max="24"
-              value="${it.hours === '' ? '' : it.hours}"
-              placeholder="0"
-              oninput="handleModalTaskInput('${field}', ${idx}, 'hours', this.value)"
-              class="no-spin w-full h-8 text-center text-xs sm:text-sm font-display font-bold rounded-xl border border-emerald-200 bg-white pr-4 pl-1 text-emerald-900 focus:outline-none focus:border-emerald-500 disabled:opacity-75 disabled:cursor-not-allowed" />
-            <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-500 pointer-events-none">j</span>
+      box.innerHTML = items.map((it, idx) => {
+        const hasB = Boolean(String(it.bukti || '').trim());
+        return `
+        <div class="space-y-1">
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-8 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 ${numCls}">${idx + 1}</span>
+            <input type="text" ${disAttr}
+              value="${escapeHtml(it.text)}"
+              placeholder="${editable ? `${placeholder} ${idx + 1}...` : '—'}"
+              oninput="handleModalTaskInput('${field}', ${idx}, 'text', this.value)"
+              class="flex-1 min-w-0 h-8 text-xs sm:text-sm rounded-xl border border-emerald-200 bg-white px-2.5 focus:outline-none focus:border-emerald-500 disabled:opacity-75 disabled:cursor-not-allowed" />
+            <div class="relative shrink-0 w-[62px]">
+              <input type="number" ${disAttr} step="0.5" min="0" max="24"
+                value="${it.hours === '' ? '' : it.hours}"
+                placeholder="0"
+                oninput="handleModalTaskInput('${field}', ${idx}, 'hours', this.value)"
+                class="no-spin w-full h-8 text-center text-xs sm:text-sm font-display font-bold rounded-xl border border-emerald-200 bg-white pr-4 pl-1 text-emerald-900 focus:outline-none focus:border-emerald-500 disabled:opacity-75 disabled:cursor-not-allowed" />
+              <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-500 pointer-events-none">j</span>
+            </div>
+            ${editable ? `
+              <label title="Foto hasil kerja dengan kamera" class="w-8 h-8 shrink-0 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 flex items-center justify-center text-sm cursor-pointer transition">
+                📷
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleModalTaskEvidenceUpload('${field}', ${idx}, event)" />
+              </label>
+              <label title="Upload dokumen / foto bukti dukung" class="w-8 h-8 shrink-0 rounded-xl bg-white hover:bg-teal-100 border border-teal-200 flex items-center justify-center text-sm cursor-pointer transition">
+                📎
+                <input type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar" class="hidden" onchange="handleModalTaskEvidenceUpload('${field}', ${idx}, event)" />
+              </label>
+            ` : ''}
           </div>
+          ${hasB ? `
+            <div class="flex items-center gap-1 pl-7">
+              <a href="${escapeHtml(normalizeEvidenceUrl(it.bukti) || '#')}" target="_blank" rel="noopener noreferrer"
+                class="flex-1 min-w-0 truncate text-[11px] font-bold text-teal-700 bg-white hover:bg-teal-50 border border-teal-200 rounded-lg px-2 py-0.5 transition">
+                🔗 ${escapeHtml(it.bukti)}
+              </a>
+              <button type="button" onclick="copyModalTaskEvidence('${field}', ${idx})"
+                class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition">
+                📋 Copy
+              </button>
+              ${editable ? `
+                <button type="button" onclick="clearModalTaskEvidence('${field}', ${idx})" title="Hapus link bukti ini"
+                  class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">
+                  ✕
+                </button>
+              ` : ''}
+            </div>
+          ` : ''}
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function handleModalTaskInput(field, idx, prop, value) {
