@@ -212,7 +212,7 @@
                 <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-emerald-700 leading-none">SIKAT</span>
                 <span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">2027</span>
               </div>
-              <p class="text-[11px] sm:text-xs font-medium text-emerald-600/90 leading-tight mt-0.5">Sistem Informasi Kerja Anggota Terpadu · 12 Orang</p>
+              <p id="headerSubtitle" class="text-[11px] sm:text-xs font-medium text-emerald-600/90 leading-tight mt-0.5">Sistem Informasi Kerja Anggota Terpadu</p>
             </div>
           </button>
         </div>
@@ -269,22 +269,22 @@
               <button type="button" onclick="exportRecapMonthCSV(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 transition flex items-start gap-2.5">
                 <span class="text-lg leading-none mt-0.5">📊</span>
                 <div>
-                  <div class="text-xs font-bold text-emerald-900">Rekap 12 Orang (Bulan Ini)</div>
-                  <div class="text-[11px] text-emerald-600">Total jam, status & absensi</div>
+                  <div id="expRecapTitle" class="text-xs font-bold text-emerald-900">Rekap 12 Orang (Bulan Ini)</div>
+                  <div class="text-[11px] text-emerald-600">Total jam, status, absensi &amp; bukti</div>
                 </div>
               </button>
               <button type="button" onclick="exportDetailMonthCSV(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 transition flex items-start gap-2.5">
                 <span class="text-lg leading-none mt-0.5">📝</span>
                 <div>
-                  <div class="text-xs font-bold text-emerald-900">Detail Harian (Bulan Ini)</div>
-                  <div class="text-[11px] text-emerald-600">Semua Tupoksi 12 orang</div>
+                  <div id="expDetailTitle" class="text-xs font-bold text-emerald-900">Detail Harian (Bulan Ini)</div>
+                  <div id="expDetailSub" class="text-[11px] text-emerald-600">Tupoksi &amp; link bukti dukung</div>
                 </div>
               </button>
               <button type="button" onclick="exportMatrixYearCSV(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 transition flex items-start gap-2.5">
                 <span class="text-lg leading-none mt-0.5">🗓️</span>
                 <div>
                   <div class="text-xs font-bold text-emerald-900">Rekap Tahunan 2027</div>
-                  <div class="text-[11px] text-emerald-600">Matriks 12 orang × 12 bulan</div>
+                  <div id="expMatrixSub" class="text-[11px] text-emerald-600">Matriks 12 orang × 12 bulan</div>
                 </div>
               </button>
               <div class="my-1 border-t border-emerald-100"></div>
@@ -292,7 +292,7 @@
                 <span class="text-lg leading-none mt-0.5">📦</span>
                 <div>
                   <div class="text-xs font-bold text-emerald-900">Semua Data Harian 2027</div>
-                  <div class="text-[11px] text-emerald-600">12 orang × 365 hari lengkap</div>
+                  <div id="expAllSub" class="text-[11px] text-emerald-600">365 hari + link bukti dukung</div>
                 </div>
               </button>
             </div>
@@ -340,8 +340,8 @@
     <!-- VIEW 1: INPUT HARIAN                  -->
     <!-- ===================================== -->
     <section id="view-daily" class="space-y-4">
-      <!-- 12 People Cute Picker Strip -->
-      <div class="bg-white/90 rounded-3xl p-3.5 shadow-card border border-emerald-100">
+      <!-- 12 People Cute Picker Strip (Super Admin only) -->
+      <div id="personPickerCard" class="bg-white/90 rounded-3xl p-3.5 shadow-card border border-emerald-100">
         <div class="flex items-center justify-between mb-2.5 px-1">
           <h2 class="font-display font-semibold text-sm sm:text-base text-emerald-800 flex items-center gap-2">
             <span>Pilih Anggota Tim</span>
@@ -413,15 +413,16 @@
       <!-- Daily Table View -->
       <div id="dailyTableContainer" class="bg-white rounded-3xl shadow-card border border-emerald-100 overflow-hidden">
         <div class="overflow-x-auto max-h-[70vh] table-sticky">
-          <table class="w-full text-sm border-collapse min-w-[820px]">
+          <table class="w-full text-sm border-collapse min-w-[1040px]">
             <thead>
               <tr class="bg-emerald-600 text-white text-left">
-                <th class="py-3 px-3.5 font-display font-semibold text-xs sm:text-sm w-44">Tanggal & Hari</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm w-36">Status</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm w-36 text-center">Jam Kerja</th>
-                <th class="py-3 px-3 font-display font-semibold text-xs sm:text-sm">Tupoksi Inti</th>
-                <th class="py-3 px-3 font-display font-semibold text-xs sm:text-sm">Tupoksi Tambahan</th>
-                <th class="py-3 px-2.5 font-display font-semibold text-xs text-center w-14 no-print">Edit</th>
+                <th class="py-3 px-3.5 font-display font-semibold text-xs sm:text-sm w-40">Tanggal &amp; Hari</th>
+                <th class="py-3 px-2 font-display font-semibold text-xs sm:text-sm w-32">Status</th>
+                <th class="py-3 px-2 font-display font-semibold text-xs sm:text-sm w-32 text-center">Jam Kerja</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm min-w-[190px]">Tupoksi Inti</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm min-w-[160px]">Tupoksi Tambahan</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm min-w-[210px]">Bukti Dukung (e-Kinerja)</th>
+                <th class="py-3 px-2 font-display font-semibold text-xs text-center w-12 no-print">Edit</th>
               </tr>
             </thead>
             <tbody id="dailyTableBody" class="divide-y divide-emerald-100"></tbody>
@@ -492,16 +493,17 @@
           </div>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm border-collapse min-w-[860px]">
+          <table class="w-full text-sm border-collapse min-w-[940px]">
             <thead>
               <tr class="bg-emerald-600 text-white text-left">
-                <th class="py-3 px-4 font-display font-semibold">No & Nama</th>
+                <th class="py-3 px-4 font-display font-semibold">No &amp; Nama</th>
                 <th class="py-3 px-2.5 font-display font-semibold text-center">Masuk</th>
                 <th class="py-3 px-2.5 font-display font-semibold text-center">Sakit</th>
                 <th class="py-3 px-2.5 font-display font-semibold text-center">Ijin</th>
                 <th class="py-3 px-2.5 font-display font-semibold text-center">Cuti</th>
                 <th class="py-3 px-2.5 font-display font-semibold text-center">Libur</th>
                 <th class="py-3 px-2.5 font-display font-semibold text-center">Tupoksi</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-center">Bukti</th>
                 <th class="py-3 px-3 font-display font-semibold text-center">Total Jam</th>
                 <th class="py-3 px-3 font-display font-semibold text-center">Status</th>
                 <th class="py-3 px-3 font-display font-semibold text-center">Aksi</th>
@@ -521,8 +523,8 @@
       <div class="bg-white rounded-3xl shadow-card border border-emerald-100 overflow-hidden">
         <div class="p-4 sm:px-5 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-display font-bold text-lg text-emerald-800">🗓️ Matriks Rekap Tahunan 2027</h2>
-            <p class="text-xs text-emerald-600 font-medium">Klik salah satu kotak bulan untuk langsung membuka dan mengisi data harian anggota tersebut.</p>
+            <h2 id="matrixTitle" class="font-display font-bold text-lg text-emerald-800">🗓️ Matriks Rekap Tahunan 2027</h2>
+            <p id="matrixSubtitle" class="text-xs text-emerald-600 font-medium">Klik salah satu kotak bulan untuk langsung membuka dan mengisi data harian anggota tersebut.</p>
           </div>
           <button type="button" onclick="exportMatrixYearCSV()"
             class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-2 rounded-2xl transition">
@@ -624,6 +626,26 @@
           <textarea id="dayModalTambahan" rows="2" placeholder="Tuliskan tugas tambahan (jika ada)..."
             class="w-full text-sm rounded-2xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none p-3 bg-emerald-50/30 placeholder:text-emerald-400"></textarea>
         </div>
+
+        <!-- Bukti Dukung (Link e-Kinerja) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="dayModalBukti" class="text-xs font-bold text-emerald-800">🔗 Link Bukti Dukung (untuk e-Kinerja)</label>
+            <span class="text-[10px] font-semibold text-emerald-600">Google Drive / Docs / Cloud</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="dayModalBukti" placeholder="https://drive.google.com/..."
+              class="flex-1 min-w-0 text-sm rounded-2xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none px-3 py-2.5 bg-emerald-50/30 placeholder:text-emerald-400" />
+            <button type="button" onclick="copyModalEvidence()" title="Salin link untuk e-Kinerja"
+              class="shrink-0 text-xs font-bold px-3 py-2.5 rounded-2xl bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition active:scale-95">
+              📋 Salin
+            </button>
+            <button type="button" onclick="openModalEvidence()" title="Buka link di tab baru"
+              class="shrink-0 text-xs font-bold px-3 py-2.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 transition active:scale-95">
+              ↗
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Footer Buttons -->
@@ -649,8 +671,8 @@
     <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border-2 border-emerald-200 overflow-hidden animate-pop flex flex-col max-h-[90vh]">
       <div class="bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-5 py-4 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="font-display font-bold text-lg sm:text-xl">👥 Kelola 12 Anggota &amp; Data</h3>
-          <p class="text-xs text-emerald-100">Ubah nama, jabatan, emoji lucu, atau backup/pulihkan data.</p>
+          <h3 id="teamModalTitle" class="font-display font-bold text-lg sm:text-xl">👥 Kelola Anggota &amp; Data</h3>
+          <p id="teamModalSubtitle" class="text-xs text-emerald-100">Ubah nama, jabatan, foto pribadi, password, atau backup data.</p>
         </div>
         <button type="button" onclick="closeTeamModal()" class="w-9 h-9 rounded-2xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition text-lg font-bold">✕</button>
       </div>
@@ -697,7 +719,7 @@
 
         <!-- Team Editor List -->
         <div>
-          <div class="text-xs font-bold text-emerald-800 uppercase tracking-wide mb-2.5">Daftar 12 Anggota</div>
+          <div id="teamEditorHeading" class="text-xs font-bold text-emerald-800 uppercase tracking-wide mb-2.5">Daftar Anggota</div>
           <div id="teamEditorList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
       </div>
@@ -838,6 +860,7 @@
       personId: null,
       is_admin: false,
     };
+    let hasBuktiColumn = true;
     const pendingSyncTimers = new Map();
 
     let ui = {
@@ -894,6 +917,90 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function normalizeEvidenceUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s)) return s;
+      // Only auto-prefix bare domain links like drive.google.com/...
+      if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(s) && !/\s/.test(s)) {
+        return 'https://' + s;
+      }
+      return '';
+    }
+
+    function isMissingBuktiColumnError(err) {
+      if (!err) return false;
+      const code = String(err.code || '');
+      const msg = String(err.message || '');
+      return (code === '42703' || code === 'PGRST204') && /bukti_dukung/i.test(msg);
+    }
+
+    async function copyTextToClipboard(text, successMsg = 'Link berhasil disalin!') {
+      const val = String(text || '').trim();
+      if (!val) {
+        showToast('Belum ada link bukti dukung untuk disalin.', 'info');
+        return;
+      }
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(val);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Gagal menyalin otomatis. Silakan blok & salin manual.', 'error');
+      }
+    }
+
+    function copyEvidenceLink(dateStr) {
+      const entry = getEntry(ui.personId, dateStr);
+      const raw = String(entry.bukti_dukung || '').trim();
+      if (!raw) {
+        showToast('Isi link bukti dukung terlebih dahulu.', 'info');
+        return;
+      }
+      const norm = normalizeEvidenceUrl(raw);
+      copyTextToClipboard(norm || raw, '📋 Link bukti dukung disalin untuk e-Kinerja!');
+    }
+
+    function openEvidenceLink(dateStr) {
+      const entry = getEntry(ui.personId, dateStr);
+      const url = normalizeEvidenceUrl(entry.bukti_dukung);
+      if (!url) {
+        showToast('Link belum valid. Awali dengan https:// (mis. https://drive.google.com/...).', 'info');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyModalEvidence() {
+      const val = (document.getElementById('dayModalBukti')?.value || '').trim();
+      if (!val) {
+        showToast('Isi link bukti dukung terlebih dahulu.', 'info');
+        return;
+      }
+      const norm = normalizeEvidenceUrl(val);
+      copyTextToClipboard(norm || val, '📋 Link bukti dukung disalin untuk e-Kinerja!');
+    }
+
+    function openModalEvidence() {
+      const val = (document.getElementById('dayModalBukti')?.value || '').trim();
+      const url = normalizeEvidenceUrl(val);
+      if (!url) {
+        showToast('Link belum valid. Awali dengan https:// (mis. https://drive.google.com/...).', 'info');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     function isImageAvatar(avatar) {
@@ -1144,11 +1251,48 @@
       if (me) {
         avEl.innerHTML = renderAvatarInner(me.avatar || '👤', me.name);
         const first = me.name.split(' ')[0];
-        lbEl.textContent = currentUser.is_admin ? `${first} (Admin)` : first;
+        lbEl.textContent = currentUser.is_admin ? `${first} (Super Admin)` : first;
       } else {
         avEl.innerHTML = '👤';
-        lbEl.textContent = currentUser.is_admin ? 'Admin' : 'Tim & Data';
+        lbEl.textContent = currentUser.is_admin ? 'Super Admin' : 'Profil Saya';
       }
+      applyRoleUI();
+    }
+
+    function applyRoleUI() {
+      const isAdm = currentUser.is_admin;
+      const subEl = document.getElementById('headerSubtitle');
+      if (subEl) {
+        subEl.textContent = isAdm
+          ? 'Sistem Informasi Kerja Anggota Terpadu · Super Admin'
+          : 'Sistem Informasi Kerja Anggota Terpadu · Ruang Pribadi';
+      }
+      // Show/hide 12-member picker & Rekap 12 Orang tab
+      const pickerCard = document.getElementById('personPickerCard');
+      if (pickerCard) pickerCard.classList.toggle('hidden', !isAdm);
+
+      const tabRecap = document.getElementById('tab-recap');
+      if (tabRecap) tabRecap.classList.toggle('hidden', !isAdm);
+
+      // Update Export CSV labels
+      const er = document.getElementById('expRecapTitle');
+      const ed = document.getElementById('expDetailTitle');
+      const eds = document.getElementById('expDetailSub');
+      const ems = document.getElementById('expMatrixSub');
+      const eas = document.getElementById('expAllSub');
+      if (er) er.textContent = isAdm ? 'Rekap 12 Orang (Bulan Ini)' : 'Rekap Bulan Ini (Saya)';
+      if (ed) ed.textContent = isAdm ? 'Detail Harian (Bulan Ini)' : 'Detail Harian Saya (Bulan Ini)';
+      if (eds) eds.textContent = isAdm ? 'Tupoksi & link bukti semua anggota' : 'Tupoksi & link bukti e-Kinerja';
+      if (ems) ems.textContent = isAdm ? 'Matriks 12 orang × 12 bulan' : 'Matriks 12 bulan milik saya';
+      if (eas) eas.textContent = isAdm ? '12 orang × 365 hari + bukti dukung' : '365 hari milik saya + bukti dukung';
+
+      // Matrix header text
+      const mt = document.getElementById('matrixTitle');
+      const ms = document.getElementById('matrixSubtitle');
+      if (mt) mt.textContent = isAdm ? '🗓️ Matriks Rekap Tahunan 2027' : '🗓️ Rekap Tahunan Saya 2027';
+      if (ms) ms.textContent = isAdm
+        ? 'Klik salah satu kotak bulan untuk langsung membuka dan mengisi data harian anggota tersebut.'
+        : 'Klik salah satu kotak bulan untuk langsung membuka dan mengisi catatan harian Anda.';
     }
 
     async function fetchAllFromSupabase() {
@@ -1195,13 +1339,30 @@
       const allEntries = [];
       let from = 0;
       const pageSize = 1000;
+      let selectCols = hasBuktiColumn
+        ? 'person_id, work_date, status, hours, inti, tambahan, bukti_dukung'
+        : 'person_id, work_date, status, hours, inti, tambahan';
+
       while (true) {
-        const { data: chunk, error: entErr } = await sb
+        let { data: chunk, error: entErr } = await sb
           .from('sikat_entries')
-          .select('person_id, work_date, status, hours, inti, tambahan')
+          .select(selectCols)
           .gte('work_date', `${YEAR}-01-01`)
           .lte('work_date', `${YEAR}-12-31`)
           .range(from, from + pageSize - 1);
+
+        if (entErr && hasBuktiColumn && isMissingBuktiColumnError(entErr)) {
+          hasBuktiColumn = false;
+          selectCols = 'person_id, work_date, status, hours, inti, tambahan';
+          const retry = await sb
+            .from('sikat_entries')
+            .select(selectCols)
+            .gte('work_date', `${YEAR}-01-01`)
+            .lte('work_date', `${YEAR}-12-31`)
+            .range(from, from + pageSize - 1);
+          chunk = retry.data;
+          entErr = retry.error;
+        }
 
         if (entErr) {
           setCloudIndicator('error', 'Gagal muat data');
@@ -1223,17 +1384,24 @@
           hours: r.hours === null || r.hours === undefined ? '' : round2(Number(r.hours)),
           inti: r.inti || '',
           tambahan: r.tambahan || '',
+          bukti_dukung: r.bukti_dukung || '',
         };
       });
       state.entries = map;
       setCloudIndicator('ok', 'Cloud ✓');
+      if (!hasBuktiColumn) {
+        setTimeout(() => showToast('Kolom bukti_dukung belum ada di Supabase. Jalankan SQL terbaru agar link bukti dukung tersimpan ke cloud.', 'info'), 900);
+      }
     }
 
     async function onSessionReady(selectOwn = false) {
       try {
         await fetchAllFromSupabase();
-        if (selectOwn && currentUser.personId) {
+        if (currentUser.personId && (!currentUser.is_admin || selectOwn || !state.team.some(p => p.id === ui.personId))) {
           ui.personId = currentUser.personId;
+        }
+        if (!currentUser.is_admin && ui.view === 'recap') {
+          ui.view = 'daily';
         }
         updateHeaderUserBadge();
         showAppShell();
@@ -1285,9 +1453,19 @@
             tambahan: entry.tambahan || '',
             updated_at: new Date().toISOString(),
           };
-          const { error } = await sb
+          if (hasBuktiColumn) {
+            payload.bukti_dukung = entry.bukti_dukung || '';
+          }
+          let { error } = await sb
             .from('sikat_entries')
             .upsert(payload, { onConflict: 'person_id,work_date' });
+          if (error && hasBuktiColumn && isMissingBuktiColumnError(error)) {
+            hasBuktiColumn = false;
+            delete payload.bukti_dukung;
+            const retry = await sb.from('sikat_entries').upsert(payload, { onConflict: 'person_id,work_date' });
+            error = retry.error;
+            showToast('Jalankan SQL terbaru di Supabase agar kolom bukti_dukung tersimpan ke cloud.', 'info');
+          }
           if (error) throw error;
         }
         setCloudIndicator('ok', 'Tersimpan ✓');
@@ -1329,10 +1507,25 @@
       try {
         const chunkSize = 250;
         for (let i = 0; i < payloads.length; i += chunkSize) {
-          const chunk = payloads.slice(i, i + chunkSize);
-          const { error } = await sb
+          const chunk = payloads.slice(i, i + chunkSize).map(p => {
+            if (hasBuktiColumn) return p;
+            const copy = { ...p };
+            delete copy.bukti_dukung;
+            return copy;
+          });
+          let { error } = await sb
             .from('sikat_entries')
             .upsert(chunk, { onConflict: 'person_id,work_date' });
+          if (error && hasBuktiColumn && isMissingBuktiColumnError(error)) {
+            hasBuktiColumn = false;
+            const cleanChunk = chunk.map(p => {
+              const copy = { ...p };
+              delete copy.bukti_dukung;
+              return copy;
+            });
+            const retry = await sb.from('sikat_entries').upsert(cleanChunk, { onConflict: 'person_id,work_date' });
+            error = retry.error;
+          }
           if (error) throw error;
         }
         setCloudIndicator('ok', 'Tersimpan ✓');
@@ -1348,7 +1541,7 @@
     function getEntry(personId, dateStr) {
       const pMap = state.entries[personId];
       if (!pMap || !pMap[dateStr]) {
-        return { status: '', hours: '', inti: '', tambahan: '' };
+        return { status: '', hours: '', inti: '', tambahan: '', bukti_dukung: '' };
       }
       return pMap[dateStr];
     }
@@ -1356,7 +1549,7 @@
     function setEntry(personId, dateStr, patch, opts = {}) {
       const { skipSync = false, immediate = false } = opts;
       if (!state.entries[personId]) state.entries[personId] = {};
-      const current = state.entries[personId][dateStr] || { status: '', hours: '', inti: '', tambahan: '' };
+      const current = state.entries[personId][dateStr] || { status: '', hours: '', inti: '', tambahan: '', bukti_dukung: '' };
       const updated = { ...current, ...patch };
 
       // Normalize hours
@@ -1371,7 +1564,8 @@
         !updated.status &&
         (updated.hours === '' || updated.hours === 0) &&
         !String(updated.inti || '').trim() &&
-        !String(updated.tambahan || '').trim();
+        !String(updated.tambahan || '').trim() &&
+        !String(updated.bukti_dukung || '').trim();
 
       if (isEmpty) {
         delete state.entries[personId][dateStr];
@@ -1397,6 +1591,7 @@
       let counts = { Masuk: 0, Sakit: 0, Ijin: 0, Cuti: 0, Libur: 0 };
       let tupoksiIntiCount = 0;
       let tupoksiTambahanCount = 0;
+      let buktiCount = 0;
       let filledDays = 0;
 
       for (let d = 1; d <= totalDays; d++) {
@@ -1413,6 +1608,7 @@
         }
         if (String(e.inti || '').trim()) tupoksiIntiCount++;
         if (String(e.tambahan || '').trim()) tupoksiTambahanCount++;
+        if (String(e.bukti_dukung || '').trim()) buktiCount++;
       }
 
       hours = round2(hours);
@@ -1421,6 +1617,7 @@
         counts,
         tupoksiIntiCount,
         tupoksiTambahanCount,
+        buktiCount,
         filledDays,
         totalDays,
         status: getHourStatus(hours),
@@ -1462,14 +1659,19 @@
     }
 
     function switchView(view) {
+      if (view === 'recap' && !currentUser.is_admin) {
+        view = 'daily';
+      }
       ui.view = view;
       ['daily', 'recap', 'matrix'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
         const btn = document.getElementById(`tab-${v}`);
+        if (!btn) return;
+        const hiddenByRole = (v === 'recap' && !currentUser.is_admin);
         if (v === view) {
-          btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-pill';
+          btn.className = `${hiddenByRole ? 'hidden ' : ''}tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-pill`;
         } else {
-          btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-emerald-700 hover:bg-emerald-100/80';
+          btn.className = `${hiddenByRole ? 'hidden ' : ''}tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-emerald-700 hover:bg-emerald-100/80`;
         }
       });
       renderActiveView();
@@ -1651,7 +1853,7 @@
               `).join('')}
             </div>
             <span class="text-[11px] font-bold text-emerald-700 bg-white/80 px-2.5 py-1 rounded-full border border-emerald-200">
-              Terisi ${st.filledDays}/${st.totalDays} hari · Tupoksi Inti: ${st.tupoksiIntiCount} · Tambahan: ${st.tupoksiTambahanCount}
+              Terisi ${st.filledDays}/${st.totalDays} hari · Inti: ${st.tupoksiIntiCount} · Tambahan: ${st.tupoksiTambahanCount} · 🔗 Bukti: ${st.buktiCount}
             </span>
           </div>
         </div>
@@ -1695,7 +1897,7 @@
       if (ui.dailyFilter === 'all') return true;
       if (ui.dailyFilter === 'Masuk') return entry.status === 'Masuk';
       if (ui.dailyFilter === 'empty') {
-        return !entry.status && !entry.hours && !String(entry.inti || '').trim() && !String(entry.tambahan || '').trim();
+        return !entry.status && !entry.hours && !String(entry.inti || '').trim() && !String(entry.tambahan || '').trim() && !String(entry.bukti_dukung || '').trim();
       }
       if (ui.dailyFilter === 'leave') {
         return ['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(entry.status);
@@ -1776,11 +1978,29 @@
                 class="auto-field w-full text-xs sm:text-sm rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 py-2 placeholder:text-emerald-300 leading-snug ${disCls}">${escapeHtml(entry.inti)}</textarea>
             </td>
 
-            <td class="py-2.5 px-3">
+            <td class="py-2.5 px-2.5">
               <textarea rows="1" ${disAttr} placeholder="${editable ? 'Tupoksi tambahan...' : '—'}"
                 aria-label="Tupoksi tambahan ${ds}"
                 oninput="handleInlineChange('${ds}', 'tambahan', this.value)"
                 class="auto-field w-full text-xs sm:text-sm rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 py-2 placeholder:text-emerald-300 leading-snug ${disCls}">${escapeHtml(entry.tambahan)}</textarea>
+            </td>
+
+            <td class="py-2.5 px-2.5">
+              <div class="flex items-center gap-1">
+                <input type="text" ${disAttr} placeholder="${editable ? 'https://drive.google.com/...' : '—'}"
+                  aria-label="Bukti dukung ${ds}"
+                  value="${escapeHtml(entry.bukti_dukung || '')}"
+                  oninput="handleInlineChange('${ds}', 'bukti_dukung', this.value)"
+                  class="flex-1 min-w-0 h-9 text-xs rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 placeholder:text-emerald-300 ${disCls}" />
+                <button type="button" onclick="copyEvidenceLink('${ds}')" title="Copy link untuk e-Kinerja"
+                  class="w-8 h-9 shrink-0 rounded-xl bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition inline-flex items-center justify-center text-xs active:scale-95">
+                  📋
+                </button>
+                <button type="button" onclick="openEvidenceLink('${ds}')" title="Buka link di tab baru"
+                  class="w-7 h-9 shrink-0 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 transition inline-flex items-center justify-center text-xs font-bold active:scale-95">
+                  ↗
+                </button>
+              </div>
             </td>
 
             <td class="py-2.5 px-2 text-center no-print">
@@ -1796,7 +2016,7 @@
       if (rows.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="py-12 text-center">
+            <td colspan="7" class="py-12 text-center">
               <div class="text-4xl mb-2">🌿</div>
               <div class="font-display font-bold text-emerald-800">Tidak ada hari yang cocok dengan filter ini</div>
               <button type="button" onclick="setDailyFilter('all')" class="mt-2 text-xs font-bold text-emerald-600 underline hover:text-emerald-800">Tampilkan semua hari</button>
@@ -1871,7 +2091,10 @@
             }">
             <div class="flex items-start justify-between gap-1">
               <span class="font-display font-bold text-xs sm:text-sm leading-none ${holidayName || weekend ? 'text-rose-600' : 'text-emerald-900'}">${d}</span>
-              ${entry.status ? `<span class="text-xs sm:text-sm leading-none" title="${entry.status}">${stStyle.emoji}</span>` : ''}
+              <span class="inline-flex items-center gap-0.5">
+                ${String(entry.bukti_dukung || '').trim() ? `<span class="text-[11px] leading-none" title="Ada bukti dukung">🔗</span>` : ''}
+                ${entry.status ? `<span class="text-xs sm:text-sm leading-none" title="${entry.status}">${stStyle.emoji}</span>` : ''}
+              </span>
             </div>
             <div class="space-y-1">
               ${holidayName ? `<div class="hidden sm:block text-[9px] font-bold text-rose-600 leading-tight truncate" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</div>` : ''}
@@ -2121,7 +2344,7 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="10" class="py-10 text-center">
+            <td colspan="11" class="py-10 text-center">
               <div class="text-3xl mb-1.5">🍃</div>
               <div class="text-sm font-bold text-emerald-800">Tidak ada anggota dengan kategori warna ini di bulan ${MONTHS[ui.month]}.</div>
             </td>
@@ -2150,6 +2373,9 @@
               <td class="py-3 px-2.5 text-center font-bold ${st.counts.Libur > 0 ? 'text-slate-600' : 'text-emerald-300'}">${st.counts.Libur}</td>
               <td class="py-3 px-2.5 text-center">
                 <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full" title="Inti / Tambahan">${st.tupoksiIntiCount} / ${st.tupoksiTambahanCount}</span>
+              </td>
+              <td class="py-3 px-2.5 text-center">
+                <span class="text-[11px] font-bold ${st.buktiCount > 0 ? 'text-teal-700 bg-teal-50 border-teal-200' : 'text-emerald-300 bg-white border-emerald-100'} border px-2 py-0.5 rounded-full">🔗 ${st.buktiCount}</span>
               </td>
               <td class="py-3 px-3 text-center">
                 <span class="font-display font-bold text-base ${hs.text}">${fmtNum(st.hours)}</span>
@@ -2183,6 +2409,7 @@
           <td class="py-3 px-2.5 text-center text-violet-700">${sum(r => r.stats.counts.Cuti)}</td>
           <td class="py-3 px-2.5 text-center text-slate-700">${sum(r => r.stats.counts.Libur)}</td>
           <td class="py-3 px-2.5 text-center text-emerald-800">${sum(r => r.stats.tupoksiIntiCount)} / ${sum(r => r.stats.tupoksiTambahanCount)}</td>
+          <td class="py-3 px-2.5 text-center text-teal-800">🔗 ${sum(r => r.stats.buktiCount)}</td>
           <td class="py-3 px-3 text-center font-display text-base text-emerald-900">${fmtNum(sum(r => r.stats.hours))} j</td>
           <td colspan="2" class="py-3 px-3 text-center text-[11px] text-emerald-600">Target: 112,5–170 j/org</td>
         </tr>
@@ -2242,18 +2469,19 @@
         `;
       }).join('');
 
+      const denomCells = state.team.length * 12;
       document.getElementById('matrixSummaryStrip').innerHTML = `
         <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 flex items-center justify-between">
           <span class="text-xs font-bold text-emerald-800">🟩 Total Bulan Hijau (Pas)</span>
-          <span class="font-display font-bold text-xl text-emerald-700">${totalCellsPas} <span class="text-xs font-sans">/ 144</span></span>
+          <span class="font-display font-bold text-xl text-emerald-700">${totalCellsPas} <span class="text-xs font-sans">/ ${denomCells}</span></span>
         </div>
         <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5 flex items-center justify-between">
           <span class="text-xs font-bold text-rose-700">🟥 Total Bulan Merah (Kurang)</span>
-          <span class="font-display font-bold text-xl text-rose-600">${totalCellsKurang} <span class="text-xs font-sans">/ 144</span></span>
+          <span class="font-display font-bold text-xl text-rose-600">${totalCellsKurang} <span class="text-xs font-sans">/ ${denomCells}</span></span>
         </div>
         <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 flex items-center justify-between">
           <span class="text-xs font-bold text-amber-800">🟨 Total Bulan Kuning (Lebih)</span>
-          <span class="font-display font-bold text-xl text-amber-700">${totalCellsLebih} <span class="text-xs font-sans">/ 144</span></span>
+          <span class="font-display font-bold text-xl text-amber-700">${totalCellsLebih} <span class="text-xs font-sans">/ ${denomCells}</span></span>
         </div>
       `;
     }
@@ -2290,6 +2518,8 @@
       document.getElementById('dayModalInti').disabled = !editable;
       document.getElementById('dayModalTambahan').value = entry.tambahan || '';
       document.getElementById('dayModalTambahan').disabled = !editable;
+      document.getElementById('dayModalBukti').value = entry.bukti_dukung || '';
+      document.getElementById('dayModalBukti').disabled = !editable;
       document.getElementById('btnDayModalClear').classList.toggle('hidden', !editable);
       document.getElementById('btnDayModalSave').textContent = editable ? 'Simpan ✓' : 'Tutup';
       renderDayModalStatusButtons();
@@ -2362,6 +2592,7 @@
         hours: hoursVal === '' ? '' : Number(hoursVal),
         inti: document.getElementById('dayModalInti').value,
         tambahan: document.getElementById('dayModalTambahan').value,
+        bukti_dukung: document.getElementById('dayModalBukti').value.trim(),
       }, { immediate: true });
       renderDailyView();
       if (!keepOpen) {
@@ -2372,7 +2603,7 @@
 
     function clearDayModal() {
       if (!ui.modalDateStr || !canEditPerson(ui.personId)) return;
-      setEntry(ui.personId, ui.modalDateStr, { status: '', hours: '', inti: '', tambahan: '' }, { immediate: true });
+      setEntry(ui.personId, ui.modalDateStr, { status: '', hours: '', inti: '', tambahan: '', bukti_dukung: '' }, { immediate: true });
       renderDailyView();
       closeDayModal();
       showToast('Catatan tanggal tersebut dihapus.');
@@ -2402,9 +2633,17 @@
       document.getElementById('modalCurrentNipBadge').textContent = currentUser.nip ? `NIP: ${currentUser.nip}` : (currentUser.email || '');
       // Admin-only utilities
       const isAdm = currentUser.is_admin;
+      document.getElementById('teamModalTitle').textContent = isAdm ? '👥 Kelola 12 Anggota & Data' : '👤 Profil & Akun Saya';
+      document.getElementById('teamModalSubtitle').textContent = isAdm
+        ? 'Super Admin dapat mengelola seluruh 12 anggota, foto profil, dan data.'
+        : 'Ubah foto pribadi, nama/jabatan, password, atau backup data Anda.';
+      document.getElementById('teamEditorHeading').textContent = isAdm ? 'Daftar 12 Anggota' : 'Profil Saya';
       document.getElementById('btnLoadDemo').classList.toggle('hidden', !isAdm);
       document.getElementById('lblRestoreJson').classList.toggle('hidden', !isAdm);
       document.getElementById('btnResetAll').classList.toggle('hidden', !isAdm);
+
+      const listEl = document.getElementById('teamEditorList');
+      listEl.className = isAdm ? 'grid grid-cols-1 md:grid-cols-2 gap-2.5' : 'grid grid-cols-1 gap-2.5';
 
       ui.teamAvatarDrafts = {};
       state.team.forEach(p => {
@@ -2615,16 +2854,16 @@
           const ds = makeDateStr(m, d);
           let entry;
           if (FIXED_HOLIDAYS[ds] || isWeekend(m, d)) {
-            entry = { status: 'Libur', hours: 0, inti: FIXED_HOLIDAYS[ds] || '', tambahan: '' };
+            entry = { status: 'Libur', hours: 0, inti: FIXED_HOLIDAYS[ds] || '', tambahan: '', bukti_dukung: '' };
           } else {
             const roll = ((d * 17 + idx * 13) % 100) / 100;
             if (roll < prof.skipChance) {
               const leaveType = roll < 0.04 ? 'Sakit' : (roll < 0.08 ? 'Ijin' : 'Cuti');
-              entry = { status: leaveType, hours: 0, inti: `${leaveType} terencana`, tambahan: '' };
+              entry = { status: leaveType, hours: 0, inti: `${leaveType} terencana`, tambahan: '', bukti_dukung: '' };
             } else {
               const inti = sampleInti[(d + idx) % sampleInti.length];
               const tambahan = sampleTambahan[(d + idx * 2) % sampleTambahan.length];
-              entry = { status: 'Masuk', hours: prof.hours, inti, tambahan };
+              entry = { status: 'Masuk', hours: prof.hours, inti, tambahan, bukti_dukung: '' };
             }
           }
           setEntry(person.id, ds, entry, { skipSync: true });
@@ -2635,6 +2874,7 @@
             hours: entry.hours,
             inti: entry.inti,
             tambahan: entry.tambahan,
+            bukti_dukung: entry.bukti_dukung,
             updated_at: new Date().toISOString(),
           });
         }
@@ -2688,6 +2928,7 @@
                 hours: e.hours === '' || e.hours === undefined ? null : round2(Number(e.hours)),
                 inti: e.inti || '',
                 tambahan: e.tambahan || '',
+                bukti_dukung: e.bukti_dukung || '',
                 updated_at: new Date().toISOString(),
               });
             });
@@ -2740,7 +2981,7 @@
       const rows = [[
         'No', 'Nama', 'Jabatan', 'Bulan', 'Tahun',
         'Masuk', 'Sakit', 'Ijin', 'Cuti', 'Libur',
-        'Jml Tupoksi Inti', 'Jml Tupoksi Tambahan',
+        'Jml Tupoksi Inti', 'Jml Tupoksi Tambahan', 'Jml Bukti Dukung',
         'Total Jam', 'Status Target', 'Keterangan Warna'
       ]];
 
@@ -2749,7 +2990,7 @@
         rows.push([
           p.id, p.name, p.role, MONTHS[m], YEAR,
           st.counts.Masuk, st.counts.Sakit, st.counts.Ijin, st.counts.Cuti, st.counts.Libur,
-          st.tupoksiIntiCount, st.tupoksiTambahanCount,
+          st.tupoksiIntiCount, st.tupoksiTambahanCount, st.buktiCount,
           st.hours, st.status.label, st.status.colorName
         ]);
       });
@@ -2763,7 +3004,7 @@
       const totalDays = daysInMonth(m);
       const rows = [[
         'No Anggota', 'Nama', 'Jabatan', 'Tanggal', 'Hari',
-        'Status', 'Jam Kerja', 'Tupoksi Inti', 'Tupoksi Tambahan'
+        'Status', 'Jam Kerja', 'Tupoksi Inti', 'Tupoksi Tambahan', 'Bukti Dukung (e-Kinerja)'
       ]];
 
       state.team.forEach(p => {
@@ -2773,7 +3014,7 @@
           const dow = getDayOfWeek(m, d);
           rows.push([
             p.id, p.name, p.role, ds, DAYS_ID[dow],
-            e.status || '', e.hours === '' ? 0 : e.hours, e.inti || '', e.tambahan || ''
+            e.status || '', e.hours === '' ? 0 : e.hours, e.inti || '', e.tambahan || '', e.bukti_dukung || ''
           ]);
         }
       });
@@ -2803,7 +3044,7 @@
     function exportAllYearDetailCSV() {
       const rows = [[
         'No Anggota', 'Nama', 'Jabatan', 'Bulan', 'Tanggal', 'Hari',
-        'Status', 'Jam Kerja', 'Tupoksi Inti', 'Tupoksi Tambahan'
+        'Status', 'Jam Kerja', 'Tupoksi Inti', 'Tupoksi Tambahan', 'Bukti Dukung (e-Kinerja)'
       ]];
       state.team.forEach(p => {
         for (let m = 0; m < 12; m++) {
@@ -2814,7 +3055,7 @@
             const dow = getDayOfWeek(m, d);
             rows.push([
               p.id, p.name, p.role, MONTHS[m], ds, DAYS_ID[dow],
-              e.status || '', e.hours === '' ? 0 : e.hours, e.inti || '', e.tambahan || ''
+              e.status || '', e.hours === '' ? 0 : e.hours, e.inti || '', e.tambahan || '', e.bukti_dukung || ''
             ]);
           }
         }
