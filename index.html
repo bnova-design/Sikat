@@ -416,7 +416,7 @@
       <div id="dailyTableContainer" class="bg-white rounded-3xl shadow-card border border-emerald-100 overflow-hidden">
         <div class="px-4 py-2.5 bg-emerald-50/80 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-emerald-700">
           <span>💡 Tiap pekerjaan punya tombol <strong>📷 Foto</strong> &amp; <strong>📎 Upload</strong> — otomatis jadi <strong>link bukti dukung</strong> siap <strong>📋 Copy</strong> untuk e-Kinerja!</span>
-          <span class="text-emerald-600">Isi jam di tiap tupoksi → Total Jam otomatis dijumlahkan.</span>
+          <span class="text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-bold">⏳ Batas pengisian: H+3 (WITA)</span>
         </div>
         <div class="overflow-x-auto max-h-[72vh] table-sticky">
           <table class="w-full text-sm border-collapse min-w-[1180px]">
@@ -591,6 +591,7 @@
       </div>
       <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
         <div id="dayModalHolidayNote" class="hidden text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 px-3 py-2 rounded-2xl"></div>
+        <div id="dayModalDeadlineNote" class="hidden text-xs font-bold px-3 py-2 rounded-2xl"></div>
 
         <!-- Status Selector -->
         <div>
@@ -803,6 +804,8 @@
     const YEAR = 2027;
     const MIN_HOURS = 112.5;
     const MAX_HOURS = 170;
+    const APP_TIMEZONE = 'Asia/Makassar'; // WITA (UTC+8, Kalimantan Timur)
+    const EDIT_DEADLINE_DAYS = 3; // Batas pengisian H+3
 
     // Supabase public client config (aman di browser — dilindungi Auth + RLS di server)
     const SUPABASE_URL = 'https://qicynjxelodsylehlnoc.supabase.co';
@@ -1167,13 +1170,14 @@
       if (error) {
         setCloudIndicator('error', 'Upload gagal');
         const msg = String(error.message || '');
+        const code = String(error.statusCode || error.status || '');
         if (/bucket.*not found/i.test(msg)) {
-          throw new Error('Bucket penyimpanan "sikat-bukti" belum dibuat di Supabase Storage. Jalankan SQL setup Storage terlebih dahulu.');
+          throw new Error('Bucket penyimpanan "sikat-bukti" belum dibuat di Supabase Storage. Jalankan SQL perbaikan Storage.');
         }
-        if (/row-level security|permission|not authorized/i.test(msg)) {
-          throw new Error('Izin upload ditolak oleh Storage policy. Pastikan SQL policy bucket "sikat-bukti" sudah dijalankan.');
+        if (/row-level security|permission|not authorized|violates/i.test(msg) || code === '403') {
+          throw new Error(`Upload ditolak Storage (${msg || '403'}). Jalankan SQL perbaikan Storage policy "sikat-bukti" di Supabase.`);
         }
-        throw new Error(`Upload gagal: ${msg}`);
+        throw new Error(`Upload gagal${code ? ` (${code})` : ''}: ${msg}`);
       }
 
       const { data: pubData } = sb.storage.from(BUKTI_BUCKET).getPublicUrl(path);
@@ -1186,7 +1190,7 @@
     async function handleTaskEvidenceUpload(dateStr, field, idx, event) {
       const file = event.target.files?.[0];
       event.target.value = '';
-      if (!file || !canEditPerson(ui.personId)) return;
+      if (!file || !canEditDate(ui.personId, dateStr)) return;
       showToast(`Mengupload "${file.name}"...`, 'info');
       try {
         const url = await uploadEvidenceFileToSupabase(file, ui.personId, dateStr, `${field}-${idx + 1}`);
@@ -1207,7 +1211,7 @@
     }
 
     function clearTaskEvidence(dateStr, field, idx) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!canEditDate(ui.personId, dateStr)) return;
       const items = getPaddedTaskItems(ui.personId, dateStr, field);
       if (!items[idx]) return;
       items[idx].bukti = '';
@@ -1237,7 +1241,7 @@
     async function handleGeneralBuktiUpload(dateStr, event) {
       const file = event.target.files?.[0];
       event.target.value = '';
-      if (!file || !canEditPerson(ui.personId)) return;
+      if (!file || !canEditDate(ui.personId, dateStr)) return;
       showToast(`Mengupload "${file.name}"...`, 'info');
       try {
         const url = await uploadEvidenceFileToSupabase(file, ui.personId, dateStr, 'umum');
@@ -1252,7 +1256,7 @@
     async function handleModalTaskEvidenceUpload(field, idx, event) {
       const file = event.target.files?.[0];
       event.target.value = '';
-      if (!file || !ui.modalDateStr || !canEditPerson(ui.personId)) return;
+      if (!file || !ui.modalDateStr || !canEditDate(ui.personId, ui.modalDateStr)) return;
       showToast(`Mengupload "${file.name}"...`, 'info');
       try {
         const url = await uploadEvidenceFileToSupabase(file, ui.personId, ui.modalDateStr, `${field}-${idx + 1}`);
@@ -1268,7 +1272,7 @@
     }
 
     function clearModalTaskEvidence(field, idx) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!ui.modalDateStr || !canEditDate(ui.personId, ui.modalDateStr)) return;
       const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
       if (!items[idx]) return;
       items[idx].bukti = '';
@@ -1284,7 +1288,7 @@
     async function handleModalGeneralBuktiUpload(event) {
       const file = event.target.files?.[0];
       event.target.value = '';
-      if (!file || !ui.modalDateStr || !canEditPerson(ui.personId)) return;
+      if (!file || !ui.modalDateStr || !canEditDate(ui.personId, ui.modalDateStr)) return;
       showToast(`Mengupload "${file.name}"...`, 'info');
       try {
         const url = await uploadEvidenceFileToSupabase(file, ui.personId, ui.modalDateStr, 'umum');
@@ -1516,6 +1520,62 @@
       if (!currentSession) return false;
       if (currentUser.is_admin) return true;
       return currentUser.personId === Number(personId);
+    }
+
+    function getTodayDateStr() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: APP_TIMEZONE,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(new Date());
+      } catch (e) {
+        const now = new Date();
+        return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      }
+    }
+
+    function addDaysYmd(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + days));
+      return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+    }
+
+    function diffDaysYmd(laterStr, earlierStr) {
+      const [y1, m1, d1] = laterStr.split('-').map(Number);
+      const [y2, m2, d2] = earlierStr.split('-').map(Number);
+      const t1 = Date.UTC(y1, m1 - 1, d1);
+      const t2 = Date.UTC(y2, m2 - 1, d2);
+      return Math.round((t1 - t2) / 86400000);
+    }
+
+    function formatDateIndo(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      return `${DAYS_ID[dow]}, ${d} ${MONTHS[m - 1]} ${y}`;
+    }
+
+    function getDateEditState(dateStr) {
+      const today = getTodayDateStr();
+      const deadline = addDaysYmd(dateStr, EDIT_DEADLINE_DAYS);
+      const daysAgo = diffDaysYmd(today, dateStr);
+      const daysLeft = EDIT_DEADLINE_DAYS - daysAgo;
+      return {
+        today,
+        deadline,
+        daysAgo,
+        daysLeft,
+        isExpired: daysAgo > EDIT_DEADLINE_DAYS,
+        isGracePeriod: daysAgo >= 1 && daysAgo <= EDIT_DEADLINE_DAYS,
+        isLastDay: daysAgo === EDIT_DEADLINE_DAYS,
+      };
+    }
+
+    function canEditDate(personId, dateStr) {
+      if (!canEditPerson(personId)) return false;
+      if (currentUser.is_admin) return true; // Super Admin tetap bisa koreksi jika perlu
+      return !getDateEditState(dateStr).isExpired;
     }
 
     function setCloudIndicator(status, text) {
@@ -1865,10 +1925,13 @@
       } catch (err) {
         console.error('Sync entry failed:', err);
         setCloudIndicator('error', 'Gagal simpan');
-        if (String(err?.code || '') === '23514' || /status_check/i.test(String(err?.message || ''))) {
+        const errMsg = String(err?.message || '');
+        if (String(err?.code || '') === '23514' || /status_check/i.test(errMsg)) {
           showToast('Status WFH/WFA belum aktif di database. Jalankan SQL update constraint status di Supabase.', 'error');
+        } else if (/H\+3|batas pengisian/i.test(errMsg)) {
+          showToast(errMsg, 'error');
         } else {
-          showToast('Gagal menyimpan ke Supabase (cek koneksi atau izin akun).', 'error');
+          showToast(`Gagal menyimpan ke Supabase: ${errMsg || 'cek koneksi atau izin akun'}.`, 'error');
         }
       }
     }
@@ -2306,15 +2369,19 @@
     function renderDailyTable() {
       const tbody = document.getElementById('dailyTableBody');
       const totalDays = daysInMonth(ui.month);
-      const editable = canEditPerson(ui.personId);
-      const disAttr = editable ? '' : 'disabled';
-      const disCls = editable ? '' : 'opacity-75 cursor-not-allowed';
+      const personEditable = canEditPerson(ui.personId);
       const rows = [];
 
       for (let d = 1; d <= totalDays; d++) {
         const ds = makeDateStr(ui.month, d);
         const entry = getEntry(ui.personId, ds);
         if (!matchesDailyFilter(entry)) continue;
+
+        const editState = getDateEditState(ds);
+        const editable = canEditDate(ui.personId, ds);
+        const isLockedByH3 = personEditable && !currentUser.is_admin && editState.isExpired;
+        const disAttr = editable ? '' : 'disabled';
+        const disCls = editable ? '' : 'opacity-75 cursor-not-allowed';
 
         const dow = getDayOfWeek(ui.month, d);
         const weekend = dow === 0 || dow === 6;
@@ -2327,11 +2394,19 @@
         const tambSub = sumTaskHours(entry.tambahan);
         const taskHasHrs = hasAnyTaskHours(entry);
         const displayTotal = taskHasHrs ? round2(intiSub + tambSub) : (entry.hours === '' ? '' : entry.hours);
-        const rowBg = holidayName
-          ? 'bg-rose-50/45'
-          : weekend
-            ? 'bg-emerald-50/45'
-            : 'bg-white hover:bg-emerald-50/25';
+        const rowBg = isLockedByH3
+          ? 'bg-slate-50/85'
+          : holidayName
+            ? 'bg-rose-50/45'
+            : weekend
+              ? 'bg-emerald-50/45'
+              : 'bg-white hover:bg-emerald-50/25';
+
+        const deadlineBadge = isLockedByH3
+          ? `<div class="text-[9px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded-md mt-1 inline-block">🔒 Lewat H+3</div>`
+          : (personEditable && !currentUser.is_admin && editState.isGracePeriod)
+            ? `<div class="text-[9px] font-bold ${editState.isLastDay ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-amber-800 bg-amber-50 border-amber-200'} border px-1.5 py-0.5 rounded-md mt-1 inline-block">⏳ ${editState.isLastDay ? 'Terakhir H+3!' : `Sisa ${editState.daysLeft} hari`}</div>`
+            : '';
 
         const renderTaskCell = (field, items, subtotal, accent) => {
           const isInti = field === 'inti';
@@ -2435,6 +2510,7 @@
                   <div class="text-xs font-bold ${holidayName || weekend ? 'text-rose-600' : 'text-emerald-900'}">${DAYS_ID[dow]}</div>
                   <div class="text-[11px] text-emerald-600/80">${MONTHS_SHORT[ui.month]} ${YEAR}</div>
                   ${holidayName ? `<div class="text-[10px] font-bold text-rose-600 leading-tight mt-0.5">${escapeHtml(holidayName)}</div>` : ''}
+                  ${deadlineBadge}
                 </div>
               </div>
             </td>
@@ -2544,7 +2620,7 @@
     }
 
     function handleTaskItemInput(dateStr, field, idx, prop, value) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!canEditDate(ui.personId, dateStr)) return;
       const cur = getEntry(ui.personId, dateStr);
       const items = getPaddedTaskItems(ui.personId, dateStr, field);
       while (items.length <= idx) items.push({ text: '', hours: '' });
@@ -2598,7 +2674,7 @@
     }
 
     function addInlineTaskRow(dateStr, field) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!canEditDate(ui.personId, dateStr)) return;
       const key = `${ui.personId}|${dateStr}|${field}`;
       const currentCount = getPaddedTaskItems(ui.personId, dateStr, field).length;
       ui.extraTaskRows[key] = currentCount + 1;
@@ -2606,7 +2682,7 @@
     }
 
     function removeInlineTaskRow(dateStr, field) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!canEditDate(ui.personId, dateStr)) return;
       const key = `${ui.personId}|${dateStr}|${field}`;
       const items = getPaddedTaskItems(ui.personId, dateStr, field);
       if (items.length <= 1) return;
@@ -2652,7 +2728,7 @@
     }
 
     function confirmClearSingleDay(dateStr) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!canEditDate(ui.personId, dateStr)) return;
       const cur = getEntry(ui.personId, dateStr);
       const hasDetails = countTaskItems(cur.inti) > 0 || countTaskItems(cur.tambahan) > 0 || String(cur.bukti_dukung || '').trim();
       const doClear = () => {
@@ -2673,7 +2749,7 @@
     }
 
     function handleInlineChange(dateStr, field, value) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!canEditDate(ui.personId, dateStr)) return;
       const patch = {};
       if (field === 'status') {
         if (value === '__CLEAR__') {
@@ -2705,7 +2781,7 @@
     }
 
     function stepInlineHours(dateStr, delta) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!canEditDate(ui.personId, dateStr)) return;
       const cur = getEntry(ui.personId, dateStr);
       const next = Math.max(0, Math.min(24, round2((Number(cur.hours) || 0) + delta)));
       const patch = { hours: next };
@@ -2735,15 +2811,17 @@
         const stStyle = STATUS_STYLES[entry.status || ''] || STATUS_STYLES[''];
         const hasHours = Number(entry.hours) > 0;
         const dimmed = !matchesDailyFilter(entry);
+        const lockedByH3 = canEditPerson(ui.personId) && !currentUser.is_admin && getDateEditState(ds).isExpired;
 
         cells.push(`
           <button type="button" onclick="openDayModal('${ds}')"
-            class="min-h-[82px] sm:min-h-[104px] rounded-2xl border-2 p-1.5 sm:p-2 text-left flex flex-col justify-between transition hover:-translate-y-0.5 hover:shadow-md ${stStyle.cell} ${
+            class="min-h-[82px] sm:min-h-[104px] rounded-2xl border-2 p-1.5 sm:p-2 text-left flex flex-col justify-between transition hover:-translate-y-0.5 hover:shadow-md ${lockedByH3 ? 'bg-slate-50 border-slate-200' : stStyle.cell} ${
               dimmed ? 'opacity-35' : ''
             }">
             <div class="flex items-start justify-between gap-1">
               <span class="font-display font-bold text-xs sm:text-sm leading-none ${holidayName || weekend ? 'text-rose-600' : 'text-emerald-900'}">${d}</span>
               <span class="inline-flex items-center gap-0.5">
+                ${lockedByH3 ? `<span class="text-[10px] leading-none" title="Terkunci (lewat batas H+3)">🔒</span>` : ''}
                 ${hasAnyEvidence(entry) ? `<span class="text-[11px] leading-none" title="Ada bukti dukung">🔗</span>` : ''}
                 ${entry.status ? `<span class="text-xs sm:text-sm leading-none" title="${entry.status}">${stStyle.emoji}</span>` : ''}
               </span>
@@ -2772,6 +2850,7 @@
       const payloads = [];
       for (let d = 1; d <= totalDays; d++) {
         const ds = makeDateStr(ui.month, d);
+        if (!canEditDate(ui.personId, ds)) continue;
         if (isWeekend(ui.month, d) || FIXED_HOLIDAYS[ds]) continue;
         const cur = getEntry(ui.personId, ds);
         if (!cur.status && !cur.hours) {
@@ -2804,6 +2883,7 @@
       for (let d = 1; d <= totalDays; d++) {
         if (!isWeekend(ui.month, d)) continue;
         const ds = makeDateStr(ui.month, d);
+        if (!canEditDate(ui.personId, ds)) continue;
         const cur = getEntry(ui.personId, ds);
         if (!cur.status) {
           setEntry(ui.personId, ds, { status: 'Libur', hours: 0 }, { skipSync: true });
@@ -2834,6 +2914,7 @@
       const payloads = [];
       for (let d = 1; d <= totalDays; d++) {
         const ds = makeDateStr(ui.month, d);
+        if (!canEditDate(ui.personId, ds)) continue;
         if (!FIXED_HOLIDAYS[ds]) continue;
         setEntry(ui.personId, ds, { status: 'Libur', hours: 0, inti: FIXED_HOLIDAYS[ds] }, { skipSync: true });
         payloads.push({
@@ -2858,8 +2939,19 @@
     function confirmClearPersonMonth() {
       if (!canEditPerson(ui.personId)) return;
       const person = state.team.find(p => p.id === ui.personId);
+      const totalDays = daysInMonth(ui.month);
       const startDate = makeDateStr(ui.month, 1);
-      const endDate = makeDateStr(ui.month, daysInMonth(ui.month));
+      const endDate = makeDateStr(ui.month, totalDays);
+
+      if (!currentUser.is_admin) {
+        const hasLocked = Array.from({ length: totalDays }, (_, i) => makeDateStr(ui.month, i + 1))
+          .some(ds => getDateEditState(ds).isExpired && state.entries[ui.personId]?.[ds]);
+        if (hasLocked) {
+          showToast('Ada catatan bulan ini yang sudah lewat batas H+3 sehingga tidak dapat dikosongkan sekaligus. Hubungi Super Admin bila perlu koreksi.', 'error');
+          return;
+        }
+      }
+
       openConfirmModal(
         'Kosongkan Bulan Ini?',
         `Semua catatan ${person.name} pada bulan ${MONTHS[ui.month]} ${YEAR} akan dihapus dari Supabase.`,
@@ -3167,7 +3259,26 @@
         holNote.classList.add('hidden');
       }
 
-      const editable = canEditPerson(ui.personId);
+      const editState = getDateEditState(dateStr);
+      const personEditable = canEditPerson(ui.personId);
+      const editable = canEditDate(ui.personId, dateStr);
+      const dlNote = document.getElementById('dayModalDeadlineNote');
+      if (personEditable && !currentUser.is_admin && editState.isExpired) {
+        dlNote.className = 'text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 px-3 py-2 rounded-2xl';
+        dlNote.textContent = `🔒 Batas pengisian H+3 telah lewat (${formatDateIndo(editState.deadline)}). Data hanya dapat dilihat.`;
+        dlNote.classList.remove('hidden');
+      } else if (personEditable && !currentUser.is_admin && editState.isGracePeriod) {
+        dlNote.className = 'text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-2 rounded-2xl';
+        dlNote.textContent = `⏳ Masa susulan H+3: ${editState.isLastDay ? 'HARI TERAKHIR' : `sisa ${editState.daysLeft} hari`} (batas: ${formatDateIndo(editState.deadline)} WITA).`;
+        dlNote.classList.remove('hidden');
+      } else if (personEditable && currentUser.is_admin && editState.isExpired) {
+        dlNote.className = 'text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-2xl';
+        dlNote.textContent = `👑 Mode Super Admin: tanggal ini lewat batas H+3 anggota (${formatDateIndo(editState.deadline)}), namun Anda tetap dapat mengoreksi.`;
+        dlNote.classList.remove('hidden');
+      } else {
+        dlNote.classList.add('hidden');
+      }
+
       ui.modalIntiItems = getPaddedTaskItems(ui.personId, dateStr, 'inti').map(it => ({ ...it }));
       ui.modalTambahanItems = getPaddedTaskItems(ui.personId, dateStr, 'tambahan').map(it => ({ ...it }));
 
@@ -3196,7 +3307,7 @@
     }
 
     function renderModalTaskList(field) {
-      const editable = canEditPerson(ui.personId);
+      const editable = ui.modalDateStr ? canEditDate(ui.personId, ui.modalDateStr) : false;
       const disAttr = editable ? '' : 'disabled';
       const isInti = field === 'inti';
       const items = isInti ? ui.modalIntiItems : ui.modalTambahanItems;
@@ -3259,7 +3370,7 @@
     }
 
     function handleModalTaskInput(field, idx, prop, value) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!ui.modalDateStr || !canEditDate(ui.personId, ui.modalDateStr)) return;
       const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
       while (items.length <= idx) items.push({ text: '', hours: '', bukti: '' });
       items[idx][prop] = (prop === 'hours') ? normalizeTaskHour(value) : value;
@@ -3267,7 +3378,7 @@
     }
 
     function addModalTaskRow(field) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!ui.modalDateStr || !canEditDate(ui.personId, ui.modalDateStr)) return;
       const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
       items.push({ text: '', hours: '', bukti: '' });
       if (ui.modalDateStr) {
@@ -3277,7 +3388,7 @@
     }
 
     function removeModalTaskRow(field) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!ui.modalDateStr || !canEditDate(ui.personId, ui.modalDateStr)) return;
       const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
       if (items.length <= 1) return;
 
@@ -3317,7 +3428,7 @@
         || ui.modalTambahanItems.some(it => it.hours !== '' && Number(it.hours) > 0);
       const brk = document.getElementById('dayModalHoursBreakdown');
       const hrsEl = document.getElementById('dayModalHours');
-      const editable = canEditPerson(ui.personId);
+      const editable = ui.modalDateStr ? canEditDate(ui.personId, ui.modalDateStr) : false;
       const lockManual = !editable || hasHrs;
       hrsEl.readOnly = editable && hasHrs;
       document.getElementById('btnModalHoursMinus').disabled = lockManual;
@@ -3344,7 +3455,7 @@
 
     function renderDayModalStatusButtons() {
       const box = document.getElementById('dayModalStatusButtons');
-      const editable = canEditPerson(ui.personId);
+      const editable = ui.modalDateStr ? canEditDate(ui.personId, ui.modalDateStr) : false;
       box.innerHTML = STATUS_LIST.map(s => {
         const active = ui.modalStatus === s;
         return `
@@ -3367,7 +3478,7 @@
     }
 
     function selectModalStatus(s) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!ui.modalDateStr || !canEditDate(ui.personId, ui.modalDateStr)) return;
       if (s === '__CLEAR__') {
         ui.modalStatus = '';
         renderDayModalStatusButtons();
@@ -3384,7 +3495,7 @@
     }
 
     function setModalHours(val) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!ui.modalDateStr || !canEditDate(ui.personId, ui.modalDateStr)) return;
       document.getElementById('dayModalHours').value = val;
       if (val > 0 && !ui.modalStatus) {
         ui.modalStatus = 'Masuk';
@@ -3393,7 +3504,7 @@
     }
 
     function stepModalHours(delta) {
-      if (!canEditPerson(ui.personId)) return;
+      if (!ui.modalDateStr || !canEditDate(ui.personId, ui.modalDateStr)) return;
       const el = document.getElementById('dayModalHours');
       const next = Math.max(0, Math.min(24, round2((Number(el.value) || 0) + delta)));
       setModalHours(next);
@@ -3401,7 +3512,7 @@
 
     function saveDayModal(keepOpen = false) {
       if (!ui.modalDateStr) return;
-      if (!canEditPerson(ui.personId)) {
+      if (!canEditDate(ui.personId, ui.modalDateStr)) {
         if (!keepOpen) closeDayModal();
         return;
       }
@@ -3427,7 +3538,7 @@
     }
 
     function clearDayModal() {
-      if (!ui.modalDateStr || !canEditPerson(ui.personId)) return;
+      if (!ui.modalDateStr || !canEditDate(ui.personId, ui.modalDateStr)) return;
       setEntry(ui.personId, ui.modalDateStr, { status: '', hours: '', inti: '', tambahan: '', bukti_dukung: '' }, { immediate: true });
       renderDailyView();
       closeDayModal();
