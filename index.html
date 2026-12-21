@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIKAT - Sistem Informasi Kerja Anggota Terpadu 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'ui-rounded', 'system-ui', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            mint: {
+              50: '#f0fdf7',
+              100: '#dcfce9',
+              200: '#bbf7d5',
+            }
+          },
+          boxShadow: {
+            soft: '0 8px 30px -12px rgba(16, 185, 129, 0.18)',
+            card: '0 4px 20px -6px rgba(6, 78, 59, 0.08)',
+            pill: '0 2px 10px -2px rgba(16, 185, 129, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #ecfdf5;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(52, 211, 153, 0.18) 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, rgba(110, 231, 183, 0.24) 0%, transparent 36%),
+        radial-gradient(circle at 80% 90%, rgba(167, 243, 208, 0.25) 0%, transparent 38%),
+        radial-gradient(rgba(16, 185, 129, 0.09) 1px, transparent 1px);
+      background-size: auto, auto, auto, 24px 24px;
+      background-attachment: fixed;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', ui-rounded, system-ui, sans-serif;
+    }
+
+    /* Cute custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ecfdf5;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #6ee7b7;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #34d399;
+    }
+
+    /* Gentle float animation for mascot */
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-3px) rotate(1.5deg); }
+    }
+    .mascot-float {
+      animation: floaty 3.2s ease-in-out infinite;
+    }
+
+    /* Pop-in animation for modals & toasts */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Cute number input without ugly spinners */
+    input[type='number'].no-spin::-webkit-inner-spin-button,
+    input[type='number'].no-spin::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'].no-spin {
+      -moz-appearance: textfield;
+    }
+
+    .status-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23065f46' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.6rem center;
+      padding-right: 1.75rem;
+    }
+
+    textarea.auto-field {
+      resize: vertical;
+      min-height: 44px;
+    }
+
+    /* Sticky table header */
+    .table-sticky thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .matrix-sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+    }
+    thead .matrix-sticky-col {
+      z-index: 15;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body class="text-emerald-950 min-h-screen antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 border-b border-emerald-200/80 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand + Cute Mascot -->
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="switchView('daily')" class="flex items-center gap-2.5 group text-left">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-500 flex items-center justify-center shadow-pill mascot-float shrink-0 ring-2 ring-emerald-100">
+              <!-- Cute Sprout Mascot SVG -->
+              <svg viewBox="0 0 48 48" class="w-8 h-8" fill="none" aria-hidden="true">
+                <!-- Sprout leaves -->
+                <path d="M24 14C24 8 18 5 13 7C13 12 17 16 24 14Z" fill="#d1fae5" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M24 14C24 8 30 5 35 7C35 12 31 16 24 14Z" fill="#a7f3d0" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
+                <!-- Face body -->
+                <rect x="9" y="14" width="30" height="25" rx="12" fill="#ffffff" stroke="#065f46" stroke-width="2.2"/>
+                <!-- Cute rosy cheeks -->
+                <ellipse cx="16.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.8"/>
+                <ellipse cx="31.5" cy="28.5" rx="3.2" ry="2" fill="#fda4af" opacity="0.8"/>
+                <!-- Happy eyes -->
+                <circle cx="18.5" cy="24" r="2.1" fill="#064e3b"/>
+                <circle cx="29.5" cy="24" r="2.1" fill="#064e3b"/>
+                <circle cx="19.2" cy="23.2" r="0.7" fill="#fff"/>
+                <circle cx="30.2" cy="23.2" r="0.7" fill="#fff"/>
+                <!-- Smile -->
+                <path d="M20.5 29.5C22 32 26 32 27.5 29.5" stroke="#064e3b" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-emerald-700 leading-none">SIKAT</span>
+                <span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">2027</span>
+              </div>
+              <p class="text-[11px] sm:text-xs font-medium text-emerald-600/90 leading-tight mt-0.5">Sistem Informasi Kerja Anggota Terpadu · 12 Orang</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Global Month Selector -->
+        <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-2xl p-1 shadow-inner order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-center">
+          <button type="button" onclick="changeMonth(-1)" id="btnPrevMonth" title="Bulan Sebelumnya"
+            class="w-8 h-8 rounded-xl bg-white hover:bg-emerald-100 active:scale-95 text-emerald-700 border border-emerald-200/80 flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <select id="monthSelect" onchange="setMonth(Number(this.value))"
+            class="font-display font-semibold text-sm sm:text-base text-emerald-800 bg-transparent px-3 py-1 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer text-center">
+          </select>
+          <button type="button" onclick="changeMonth(1)" id="btnNextMonth" title="Bulan Berikutnya"
+            class="w-8 h-8 rounded-xl bg-white hover:bg-emerald-100 active:scale-95 text-emerald-700 border border-emerald-200/80 flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 order-2 sm:order-3">
+          <span id="saveIndicator" class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Tersimpan
+          </span>
+
+          <button type="button" onclick="openTeamModal()"
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-800 bg-white hover:bg-emerald-50 active:scale-95 border border-emerald-200 px-3 py-2 rounded-2xl shadow-sm transition">
+            <span>👥</span>
+            <span class="hidden sm:inline">Tim & Data</span>
+          </button>
+
+          <!-- Export CSV Dropdown -->
+          <div class="relative" id="exportMenuWrapper">
+            <button type="button" onclick="toggleExportMenu(event)"
+              class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 active:scale-95 px-3.5 py-2 rounded-2xl shadow-pill transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export CSV</span>
+              <svg class="w-3.5 h-3.5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="exportDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-emerald-200 py-2 z-50 animate-pop">
+              <div class="px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-500">Pilih File CSV</div>
+              <button type="button" onclick="exportRecapMonthCSV(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 transition flex items-start gap-2.5">
+                <span class="text-lg leading-none mt-0.5">📊</span>
+                <div>
+                  <div class="text-xs font-bold text-emerald-900">Rekap 12 Orang (Bulan Ini)</div>
+                  <div class="text-[11px] text-emerald-600">Total jam, status & absensi</div>
+                </div>
+              </button>
+              <button type="button" onclick="exportDetailMonthCSV(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 transition flex items-start gap-2.5">
+                <span class="text-lg leading-none mt-0.5">📝</span>
+                <div>
+                  <div class="text-xs font-bold text-emerald-900">Detail Harian (Bulan Ini)</div>
+                  <div class="text-[11px] text-emerald-600">Semua Tupoksi 12 orang</div>
+                </div>
+              </button>
+              <button type="button" onclick="exportMatrixYearCSV(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 transition flex items-start gap-2.5">
+                <span class="text-lg leading-none mt-0.5">🗓️</span>
+                <div>
+                  <div class="text-xs font-bold text-emerald-900">Rekap Tahunan 2027</div>
+                  <div class="text-[11px] text-emerald-600">Matriks 12 orang × 12 bulan</div>
+                </div>
+              </button>
+              <div class="my-1 border-t border-emerald-100"></div>
+              <button type="button" onclick="exportAllYearDetailCSV(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 transition flex items-start gap-2.5">
+                <span class="text-lg leading-none mt-0.5">📦</span>
+                <div>
+                  <div class="text-xs font-bold text-emerald-900">Semua Data Harian 2027</div>
+                  <div class="text-[11px] text-emerald-600">12 orang × 365 hari lengkap</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs + Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-emerald-100">
+        <nav class="flex items-center gap-1.5 bg-emerald-50/90 p-1 rounded-2xl border border-emerald-200/70">
+          <button type="button" id="tab-daily" onclick="switchView('daily')"
+            class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>📝</span><span>Input Harian</span>
+          </button>
+          <button type="button" id="tab-recap" onclick="switchView('recap')"
+            class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>📊</span><span>Rekap 12 Orang</span>
+          </button>
+          <button type="button" id="tab-matrix" onclick="switchView('matrix')"
+            class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>🗓️</span><span>Matriks 2027</span>
+          </button>
+        </nav>
+
+        <!-- Target Hour Color Legend -->
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> &lt; 112,5 jam
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 112,5 – 170 jam
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> &gt; 170 jam
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-16 space-y-5">
+
+    <!-- ===================================== -->
+    <!-- VIEW 1: INPUT HARIAN                  -->
+    <!-- ===================================== -->
+    <section id="view-daily" class="space-y-4">
+      <!-- 12 People Cute Picker Strip -->
+      <div class="bg-white/90 rounded-3xl p-3.5 shadow-card border border-emerald-100">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <h2 class="font-display font-semibold text-sm sm:text-base text-emerald-800 flex items-center gap-2">
+            <span>Pilih Anggota Tim</span>
+            <span class="text-xs font-sans font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full" id="chipSummaryCount">0 Pas</span>
+          </h2>
+          <button type="button" onclick="openTeamModal()" class="text-xs font-bold text-emerald-600 hover:text-emerald-800 hover:underline">
+            Ubah Nama ✎
+          </button>
+        </div>
+        <div id="personPickerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2"></div>
+      </div>
+
+      <!-- Active Person Summary Hero Card -->
+      <div id="personHeroCard" class="rounded-3xl p-4 sm:p-5 shadow-soft border-2 transition-colors duration-300"></div>
+
+      <!-- Controls Bar for Daily Entry -->
+      <div class="bg-white/95 rounded-3xl p-3.5 sm:p-4 shadow-card border border-emerald-100 flex flex-wrap items-center justify-between gap-3">
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold text-emerald-700 mr-1">Filter:</span>
+          <button type="button" onclick="setDailyFilter('all')" data-dfilter="all" class="dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition">Semua Hari</button>
+          <button type="button" onclick="setDailyFilter('Masuk')" data-dfilter="Masuk" class="dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition">Masuk</button>
+          <button type="button" onclick="setDailyFilter('empty')" data-dfilter="empty" class="dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition">Belum Diisi</button>
+          <button type="button" onclick="setDailyFilter('leave')" data-dfilter="leave" class="dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition">Sakit/Ijin/Cuti/Libur</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Display Mode Toggle -->
+          <div class="flex items-center bg-emerald-50 p-1 rounded-2xl border border-emerald-200/70">
+            <button type="button" id="mode-table" onclick="setDailyDisplayMode('table')" class="px-3 py-1 rounded-xl text-xs font-bold transition">☰ Daftar</button>
+            <button type="button" id="mode-calendar" onclick="setDailyDisplayMode('calendar')" class="px-3 py-1 rounded-xl text-xs font-bold transition">📅 Kalender</button>
+          </div>
+
+          <!-- Quick Fill Dropdown -->
+          <div class="relative" id="quickMenuWrapper">
+            <button type="button" onclick="toggleQuickMenu(event)"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-2 rounded-2xl transition">
+              <span>⚡</span><span>Isi Cepat</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="quickDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-emerald-200 py-2 z-40 animate-pop">
+              <button type="button" onclick="quickFillWeekdays(7.5); closeQuickMenu();" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-xs font-bold text-emerald-900 flex items-center gap-2">
+                <span>🟢</span> Isi Hari Kerja = Masuk (7,5 jam)
+              </button>
+              <button type="button" onclick="quickFillWeekdays(8); closeQuickMenu();" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-xs font-bold text-emerald-900 flex items-center gap-2">
+                <span>✨</span> Isi Hari Kerja = Masuk (8 jam)
+              </button>
+              <button type="button" onclick="quickFillWeekends(); closeQuickMenu();" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-xs font-bold text-emerald-900 flex items-center gap-2">
+                <span>🌿</span> Tandai Sabtu–Minggu = Libur
+              </button>
+              <button type="button" onclick="quickFillHolidays(); closeQuickMenu();" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-xs font-bold text-emerald-900 flex items-center gap-2">
+                <span>🎉</span> Tandai Libur Nasional Tetap
+              </button>
+              <div class="my-1 border-t border-emerald-100"></div>
+              <button type="button" onclick="confirmClearPersonMonth(); closeQuickMenu();" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 text-xs font-bold text-rose-700 flex items-center gap-2">
+                <span>🧹</span> Kosongkan Bulan Ini
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Table View -->
+      <div id="dailyTableContainer" class="bg-white rounded-3xl shadow-card border border-emerald-100 overflow-hidden">
+        <div class="overflow-x-auto max-h-[70vh] table-sticky">
+          <table class="w-full text-sm border-collapse min-w-[820px]">
+            <thead>
+              <tr class="bg-emerald-600 text-white text-left">
+                <th class="py-3 px-3.5 font-display font-semibold text-xs sm:text-sm w-44">Tanggal & Hari</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm w-36">Status</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-xs sm:text-sm w-36 text-center">Jam Kerja</th>
+                <th class="py-3 px-3 font-display font-semibold text-xs sm:text-sm">Tupoksi Inti</th>
+                <th class="py-3 px-3 font-display font-semibold text-xs sm:text-sm">Tupoksi Tambahan</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-xs text-center w-14 no-print">Edit</th>
+              </tr>
+            </thead>
+            <tbody id="dailyTableBody" class="divide-y divide-emerald-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Daily Calendar View -->
+      <div id="dailyCalendarContainer" class="hidden bg-white rounded-3xl shadow-card border border-emerald-100 p-3 sm:p-5">
+        <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center">
+          <div class="text-[11px] sm:text-xs font-bold text-emerald-700 py-1.5 bg-emerald-50 rounded-xl">Sen</div>
+          <div class="text-[11px] sm:text-xs font-bold text-emerald-700 py-1.5 bg-emerald-50 rounded-xl">Sel</div>
+          <div class="text-[11px] sm:text-xs font-bold text-emerald-700 py-1.5 bg-emerald-50 rounded-xl">Rab</div>
+          <div class="text-[11px] sm:text-xs font-bold text-emerald-700 py-1.5 bg-emerald-50 rounded-xl">Kam</div>
+          <div class="text-[11px] sm:text-xs font-bold text-emerald-700 py-1.5 bg-emerald-50 rounded-xl">Jum</div>
+          <div class="text-[11px] sm:text-xs font-bold text-rose-600 py-1.5 bg-rose-50 rounded-xl">Sab</div>
+          <div class="text-[11px] sm:text-xs font-bold text-rose-600 py-1.5 bg-rose-50 rounded-xl">Min</div>
+        </div>
+        <div id="dailyCalendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- VIEW 2: REKAP 12 ORANG                -->
+    <!-- ===================================== -->
+    <section id="view-recap" class="hidden space-y-5">
+      <!-- KPI Cards -->
+      <div id="recapKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <!-- Visual Bar Chart (12 People vs 112.5 - 170 jam) -->
+      <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-card border border-emerald-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-display font-bold text-lg text-emerald-800 flex items-center gap-2">
+              <span>📈 Grafik Jam Kerja 12 Orang</span>
+            </h2>
+            <p class="text-xs text-emerald-600 font-medium" id="chartSubtitle"></p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-bold">
+            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Min 112,5</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Maks 170</span>
+          </div>
+        </div>
+        <div id="recapBarChart" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Recap Table -->
+      <div class="bg-white rounded-3xl shadow-card border border-emerald-100 overflow-hidden">
+        <div class="p-4 sm:px-5 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display font-bold text-lg text-emerald-800">📋 Tabel Rekap 12 Orang</h2>
+            <p class="text-xs text-emerald-600 font-medium" id="recapTableSubtitle"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1 bg-emerald-50 p-1 rounded-2xl border border-emerald-200/70">
+              <button type="button" onclick="setRecapFilter('all')" data-rfilter="all" class="rfilter-btn px-2.5 py-1 rounded-xl text-xs font-bold transition">Semua</button>
+              <button type="button" onclick="setRecapFilter('kurang')" data-rfilter="kurang" class="rfilter-btn px-2.5 py-1 rounded-xl text-xs font-bold transition">Merah</button>
+              <button type="button" onclick="setRecapFilter('pas')" data-rfilter="pas" class="rfilter-btn px-2.5 py-1 rounded-xl text-xs font-bold transition">Hijau</button>
+              <button type="button" onclick="setRecapFilter('lebih')" data-rfilter="lebih" class="rfilter-btn px-2.5 py-1 rounded-xl text-xs font-bold transition">Kuning</button>
+            </div>
+            <select id="recapSort" onchange="renderRecapView()"
+              class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+              <option value="id">Urut: No. Anggota</option>
+              <option value="hours_desc">Urut: Jam Tertinggi</option>
+              <option value="hours_asc">Urut: Jam Terendah</option>
+              <option value="name">Urut: Nama A–Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse min-w-[860px]">
+            <thead>
+              <tr class="bg-emerald-600 text-white text-left">
+                <th class="py-3 px-4 font-display font-semibold">No & Nama</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-center">Masuk</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-center">Sakit</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-center">Ijin</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-center">Cuti</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-center">Libur</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-center">Tupoksi</th>
+                <th class="py-3 px-3 font-display font-semibold text-center">Total Jam</th>
+                <th class="py-3 px-3 font-display font-semibold text-center">Status</th>
+                <th class="py-3 px-3 font-display font-semibold text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="recapTableBody" class="divide-y divide-emerald-100"></tbody>
+            <tfoot id="recapTableFoot" class="bg-emerald-50/90 font-bold border-t-2 border-emerald-200"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- VIEW 3: MATRIKS TAHUNAN 2027          -->
+    <!-- ===================================== -->
+    <section id="view-matrix" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl shadow-card border border-emerald-100 overflow-hidden">
+        <div class="p-4 sm:px-5 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display font-bold text-lg text-emerald-800">🗓️ Matriks Rekap Tahunan 2027</h2>
+            <p class="text-xs text-emerald-600 font-medium">Klik salah satu kotak bulan untuk langsung membuka dan mengisi data harian anggota tersebut.</p>
+          </div>
+          <button type="button" onclick="exportMatrixYearCSV()"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-2 rounded-2xl transition">
+            <span>⬇️</span> Export Matriks CSV
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[980px]">
+            <thead>
+              <tr class="bg-emerald-600 text-white">
+                <th class="matrix-sticky-col bg-emerald-600 py-3 px-3.5 text-left font-display font-semibold text-sm min-w-[180px]">Anggota</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Jan</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Feb</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Mar</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Apr</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Mei</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Jun</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Jul</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Agu</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Sep</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Okt</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Nov</th>
+                <th class="py-3 px-1.5 font-display font-semibold text-center">Des</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-center bg-emerald-700">Total</th>
+                <th class="py-3 px-2.5 font-display font-semibold text-center bg-emerald-700">Rata²/Bln</th>
+              </tr>
+            </thead>
+            <tbody id="matrixTableBody" class="divide-y divide-emerald-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mini Annual Stats -->
+      <div id="matrixSummaryStrip" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Cute Footer -->
+    <footer class="text-center pt-4 text-xs text-emerald-700/75 font-medium space-y-1">
+      <p>🌱 <strong>SIKAT</strong> — Sistem Informasi Kerja Anggota Terpadu 2027 · Semua data otomatis tersimpan di browser Anda (<code class="bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-800">localStorage</code>)</p>
+      <p>Tips: Gunakan tombol <strong>Tim &amp; Data → Backup JSON</strong> secara berkala untuk cadangan ekstra.</p>
+    </footer>
+  </main>
+
+  <!-- ===================================== -->
+  <!-- MODAL: DAY EDITOR                     -->
+  <!-- ===================================== -->
+  <div id="dayModal" onclick="if(event.target===this) closeDayModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-emerald-950/40 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border-2 border-emerald-200 overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-100" id="dayModalPerson"></div>
+          <h3 class="font-display font-bold text-lg sm:text-xl leading-tight" id="dayModalDateTitle"></h3>
+        </div>
+        <button type="button" onclick="closeDayModal()" class="w-9 h-9 rounded-2xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition text-lg font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div id="dayModalHolidayNote" class="hidden text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 px-3 py-2 rounded-2xl"></div>
+
+        <!-- Status Selector -->
+        <div>
+          <label class="block text-xs font-bold text-emerald-800 mb-2">Status Kehadiran</label>
+          <div class="grid grid-cols-5 gap-1.5" id="dayModalStatusButtons"></div>
+        </div>
+
+        <!-- Jam Kerja -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="dayModalHours" class="text-xs font-bold text-emerald-800">Jam Kerja</label>
+            <span class="text-[11px] font-semibold text-emerald-600">Target bulan: 112,5 – 170 jam</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="stepModalHours(-0.5)" class="w-10 h-10 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-lg active:scale-95 transition">−</button>
+            <input type="number" id="dayModalHours" step="0.5" min="0" max="24"
+              class="no-spin flex-1 text-center font-display font-bold text-xl text-emerald-900 bg-emerald-50/70 border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none rounded-2xl py-2" />
+            <button type="button" onclick="stepModalHours(0.5)" class="w-10 h-10 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-lg active:scale-95 transition">+</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setModalHours(0)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-gray-100 hover:bg-emerald-100 text-gray-700 hover:text-emerald-800 transition">0</button>
+            <button type="button" onclick="setModalHours(4)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">4</button>
+            <button type="button" onclick="setModalHours(7.5)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition">7,5</button>
+            <button type="button" onclick="setModalHours(8)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">8</button>
+            <button type="button" onclick="setModalHours(8.5)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">8,5</button>
+            <button type="button" onclick="setModalHours(9)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">9</button>
+            <button type="button" onclick="setModalHours(10)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">10</button>
+          </div>
+        </div>
+
+        <!-- Tupoksi Inti -->
+        <div>
+          <label for="dayModalInti" class="block text-xs font-bold text-emerald-800 mb-1.5">Tupoksi Inti</label>
+          <textarea id="dayModalInti" rows="3" placeholder="Tuliskan pekerjaan utama / tupoksi inti hari ini..."
+            class="w-full text-sm rounded-2xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none p-3 bg-emerald-50/30 placeholder:text-emerald-400"></textarea>
+        </div>
+
+        <!-- Tupoksi Tambahan -->
+        <div>
+          <label for="dayModalTambahan" class="block text-xs font-bold text-emerald-800 mb-1.5">Tupoksi Tambahan</label>
+          <textarea id="dayModalTambahan" rows="2" placeholder="Tuliskan tugas tambahan (jika ada)..."
+            class="w-full text-sm rounded-2xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none p-3 bg-emerald-50/30 placeholder:text-emerald-400"></textarea>
+        </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="px-5 py-3.5 bg-emerald-50 border-t border-emerald-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="navigateDayModal(-1)" id="btnModalPrevDay"
+            class="text-xs font-bold px-3 py-2 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-700 transition disabled:opacity-40">← Kemarin</button>
+          <button type="button" onclick="navigateDayModal(1)" id="btnModalNextDay"
+            class="text-xs font-bold px-3 py-2 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-700 transition disabled:opacity-40">Besok →</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearDayModal()" class="text-xs font-bold px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 transition">Hapus</button>
+          <button type="button" onclick="saveDayModal()" class="text-xs sm:text-sm font-bold px-5 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-pill active:scale-95 transition">Simpan ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================== -->
+  <!-- MODAL: KELOLA TIM & DATA              -->
+  <!-- ===================================== -->
+  <div id="teamModal" onclick="if(event.target===this) closeTeamModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-emerald-950/40 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border-2 border-emerald-200 overflow-hidden animate-pop flex flex-col max-h-[90vh]">
+      <div class="bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-display font-bold text-lg sm:text-xl">👥 Kelola 12 Anggota &amp; Data</h3>
+          <p class="text-xs text-emerald-100">Ubah nama, jabatan, emoji lucu, atau backup/pulihkan data.</p>
+        </div>
+        <button type="button" onclick="closeTeamModal()" class="w-9 h-9 rounded-2xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition text-lg font-bold">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Data Utilities -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-emerald-800 uppercase tracking-wide">Utilitas Data</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="loadDemoData()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-2 rounded-xl transition shadow-sm">
+              <span>🪄</span> Muat Data Contoh (Bulan Ini)
+            </button>
+            <button type="button" onclick="exportBackupJSON()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl transition shadow-sm">
+              <span>💾</span> Backup JSON
+            </button>
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl transition shadow-sm cursor-pointer">
+              <span>📂</span> Restore JSON
+              <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+            <button type="button" onclick="openConfirmModal('Reset Semua Data?', 'Semua catatan 12 orang selama tahun 2027 akan dihapus permanen dari browser ini. Nama anggota akan tetap tersimpan.', resetAllEntries)"
+              class="inline-flex items-center gap-1.5 text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl transition">
+              <span>🗑️</span> Reset Catatan 2027
+            </button>
+          </div>
+        </div>
+
+        <!-- Team Editor List -->
+        <div>
+          <div class="text-xs font-bold text-emerald-800 uppercase tracking-wide mb-2.5">Daftar 12 Anggota</div>
+          <div id="teamEditorList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-emerald-50 border-t border-emerald-100 flex items-center justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeTeamModal()" class="text-xs sm:text-sm font-bold px-4 py-2 rounded-2xl text-emerald-700 hover:bg-emerald-100 transition">Batal</button>
+        <button type="button" onclick="saveTeamProfiles()" class="text-xs sm:text-sm font-bold px-5 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-pill active:scale-95 transition">Simpan Perubahan ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================== -->
+  <!-- MODAL: CONFIRMATION                   -->
+  <!-- ===================================== -->
+  <div id="confirmModal" onclick="if(event.target===this) closeConfirmModal()" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-emerald-950/45 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border-2 border-emerald-200 p-5 animate-pop text-center space-y-3">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-3xl">🤔</div>
+      <h3 id="confirmTitle" class="font-display font-bold text-lg text-emerald-900"></h3>
+      <p id="confirmMessage" class="text-xs sm:text-sm text-emerald-700 leading-relaxed"></p>
+      <div class="flex items-center justify-center gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="flex-1 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">Batal</button>
+        <button type="button" id="confirmOkBtn" class="flex-1 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <script>
+    'use strict';
+
+    // =========================================================
+    // CONSTANTS & CONFIGURATION
+    // =========================================================
+    const YEAR = 2027;
+    const MIN_HOURS = 112.5;
+    const MAX_HOURS = 170;
+    const STORAGE_KEY = 'sikat_monitoring_2027_v1';
+
+    const MONTHS = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+    // Fixed Indonesian public holidays in 2027 (solar calendar dates)
+    const FIXED_HOLIDAYS = {
+      '2027-01-01': 'Tahun Baru 2027',
+      '2027-05-01': 'Hari Buruh',
+      '2027-06-01': 'Hari Lahir Pancasila',
+      '2027-08-17': 'HUT RI ke-82',
+      '2027-12-25': 'Hari Natal',
+    };
+
+    const STATUS_LIST = ['Masuk', 'Sakit', 'Ijin', 'Cuti', 'Libur'];
+    const STATUS_STYLES = {
+      'Masuk': {
+        emoji: '✅',
+        badge: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        activeBtn: 'bg-emerald-500 text-white border-emerald-600 shadow-sm',
+        cell: 'bg-emerald-50/70 border-emerald-200',
+      },
+      'Sakit': {
+        emoji: '🤒',
+        badge: 'bg-rose-100 text-rose-700 border-rose-200',
+        activeBtn: 'bg-rose-500 text-white border-rose-600 shadow-sm',
+        cell: 'bg-rose-50/80 border-rose-200',
+      },
+      'Ijin': {
+        emoji: '💌',
+        badge: 'bg-sky-100 text-sky-700 border-sky-200',
+        activeBtn: 'bg-sky-500 text-white border-sky-600 shadow-sm',
+        cell: 'bg-sky-50/80 border-sky-200',
+      },
+      'Cuti': {
+        emoji: '🌴',
+        badge: 'bg-violet-100 text-violet-700 border-violet-200',
+        activeBtn: 'bg-violet-500 text-white border-violet-600 shadow-sm',
+        cell: 'bg-violet-50/80 border-violet-200',
+      },
+      'Libur': {
+        emoji: '😴',
+        badge: 'bg-slate-100 text-slate-600 border-slate-200',
+        activeBtn: 'bg-slate-500 text-white border-slate-600 shadow-sm',
+        cell: 'bg-slate-50 border-slate-200',
+      },
+      '': {
+        emoji: '▫️',
+        badge: 'bg-white text-emerald-600 border-emerald-200',
+        activeBtn: 'bg-white text-emerald-700 border-emerald-200',
+        cell: 'bg-white border-emerald-100',
+      }
+    };
+
+    const AVATAR_CHOICES = [
+      '🌱', '🌸', '🐰', '🐱', '🦊', '🐼',
+      '🐸', '🐻', '🐨', '🦋', '🍀', '🌻',
+      '🍓', '🥑', '🐝', '🐢', '🐥', '🦄'
+    ];
+
+    const DEFAULT_TEAM = [
+      { id: 1,  name: 'Rina Marlina',     role: 'Anggota 1',  avatar: '🌸' },
+      { id: 2,  name: 'Budi Santoso',     role: 'Anggota 2',  avatar: '🐸' },
+      { id: 3,  name: 'Siti Rahma',       role: 'Anggota 3',  avatar: '🐱' },
+      { id: 4,  name: 'Andi Pratama',     role: 'Anggota 4',  avatar: '🦊' },
+      { id: 5,  name: 'Dewi Lestari',     role: 'Anggota 5',  avatar: '🐰' },
+      { id: 6,  name: 'Fajar Nugroho',    role: 'Anggota 6',  avatar: '🐻' },
+      { id: 7,  name: 'Nadia Putri',      role: 'Anggota 7',  avatar: '🦋' },
+      { id: 8,  name: 'Rizky Hidayat',    role: 'Anggota 8',  avatar: '🐼' },
+      { id: 9,  name: 'Ayu Wulandari',    role: 'Anggota 9',  avatar: '🌻' },
+      { id: 10, name: 'Dimas Saputra',    role: 'Anggota 10', avatar: '🐨' },
+      { id: 11, name: 'Fitri Handayani',  role: 'Anggota 11', avatar: '🍀' },
+      { id: 12, name: 'Galih Permana',    role: 'Anggota 12', avatar: '🐢' },
+    ];
+
+    // =========================================================
+    // STATE
+    // =========================================================
+    let state = {
+      version: 1,
+      team: JSON.parse(JSON.stringify(DEFAULT_TEAM)),
+      entries: {}, // entries[personId]['YYYY-MM-DD'] = { status, hours, inti, tambahan }
+    };
+
+    let ui = {
+      view: 'daily',        // 'daily' | 'recap' | 'matrix'
+      month: 0,             // 0..11 (Jan..Des 2027)
+      personId: 1,          // 1..12
+      dailyFilter: 'all',   // 'all' | 'Masuk' | 'empty' | 'leave'
+      dailyMode: 'table',   // 'table' | 'calendar'
+      recapFilter: 'all',   // 'all' | 'kurang' | 'pas' | 'lebih'
+      modalDateStr: null,
+      modalStatus: 'Masuk',
+      confirmAction: null,
+    };
+
+    // =========================================================
+    // UTILITIES
+    // =========================================================
+    function round2(n) {
+      return Math.round((Number(n) || 0) * 100) / 100;
+    }
+
+    function fmtNum(n) {
+      const r = round2(n);
+      if (Number.isInteger(r)) return String(r);
+      return String(r).replace('.', ',');
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function makeDateStr(monthIndex, day) {
+      return `${YEAR}-${pad2(monthIndex + 1)}-${pad2(day)}`;
+    }
+
+    function daysInMonth(monthIndex) {
+      return new Date(YEAR, monthIndex + 1, 0).getDate();
+    }
+
+    function getDayOfWeek(monthIndex, day) {
+      return new Date(YEAR, monthIndex, day).getDay(); // 0=Min, 6=Sab
+    }
+
+    function isWeekend(monthIndex, day) {
+      const d = getDayOfWeek(monthIndex, day);
+      return d === 0 || d === 6;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getHourStatus(totalHours) {
+      const total = round2(totalHours);
+      if (total < MIN_HOURS) {
+        const diff = round2(MIN_HOURS - total);
+        return {
+          key: 'kurang',
+          label: 'Kurang',
+          colorName: 'Merah',
+          face: '🥺',
+          msg: `Kurang ${fmtNum(diff)} jam lagi menuju minimal 112,5 jam. Ayo semangat!`,
+          pill: 'bg-rose-100 text-rose-700 border-rose-300',
+          solid: 'bg-rose-500 text-white',
+          bar: 'bg-gradient-to-r from-rose-400 to-rose-500',
+          dot: 'bg-rose-500',
+          ring: 'ring-rose-300',
+          heroBg: 'bg-gradient-to-br from-rose-50 via-white to-rose-50/70 border-rose-200',
+          cellBg: 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200',
+          text: 'text-rose-600',
+        };
+      }
+      if (total <= MAX_HOURS) {
+        const sisa = round2(MAX_HOURS - total);
+        return {
+          key: 'pas',
+          label: 'Pas',
+          colorName: 'Hijau',
+          face: '🥳',
+          msg: `Keren! Total jam pas di zona ideal (sisa ruang ${fmtNum(sisa)} jam sebelum batas 170 jam).`,
+          pill: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          solid: 'bg-emerald-500 text-white',
+          bar: 'bg-gradient-to-r from-emerald-400 to-teal-500',
+          dot: 'bg-emerald-500',
+          ring: 'ring-emerald-300',
+          heroBg: 'bg-gradient-to-br from-emerald-50 via-white to-teal-50/70 border-emerald-300',
+          cellBg: 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-emerald-300',
+          text: 'text-emerald-700',
+        };
+      }
+      const over = round2(total - MAX_HOURS);
+      return {
+        key: 'lebih',
+        label: 'Lebih',
+        colorName: 'Kuning',
+        face: '😅',
+        msg: `Melebihi batas 170 jam sebanyak +${fmtNum(over)} jam. Jangan lupa jaga kesehatan ya!`,
+        pill: 'bg-amber-100 text-amber-800 border-amber-300',
+        solid: 'bg-amber-400 text-amber-950',
+        bar: 'bg-gradient-to-r from-amber-300 to-amber-500',
+        dot: 'bg-amber-400',
+        ring: 'ring-amber-300',
+        heroBg: 'bg-gradient-to-br from-amber-50 via-white to-yellow-50/80 border-amber-300',
+        cellBg: 'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300',
+        text: 'text-amber-700',
+      };
+    }
+
+    // =========================================================
+    // STORAGE (localStorage)
+    // =========================================================
+    let saveToastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.team) && parsed.team.length === 12) {
+          state.team = parsed.team.map((m, idx) => ({
+            id: idx + 1,
+            name: String(m.name || DEFAULT_TEAM[idx].name),
+            role: String(m.role || DEFAULT_TEAM[idx].role),
+            avatar: String(m.avatar || DEFAULT_TEAM[idx].avatar),
+          }));
+        }
+        if (parsed && parsed.entries && typeof parsed.entries === 'object') {
+          state.entries = parsed.entries;
+        }
+      } catch (err) {
+        console.warn('Gagal memuat localStorage:', err);
+      }
+    }
+
+    function saveState(showStatus = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (showStatus) {
+          const el = document.getElementById('saveIndicator');
+          if (el) {
+            el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Menyimpan...';
+            clearTimeout(saveToastTimer);
+            saveToastTimer = setTimeout(() => {
+              el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tersimpan ✓';
+            }, 350);
+          }
+        }
+      } catch (err) {
+        showToast('Gagal menyimpan ke browser (penyimpanan penuh).', 'error');
+      }
+    }
+
+    function getEntry(personId, dateStr) {
+      const pMap = state.entries[personId];
+      if (!pMap || !pMap[dateStr]) {
+        return { status: '', hours: '', inti: '', tambahan: '' };
+      }
+      return pMap[dateStr];
+    }
+
+    function setEntry(personId, dateStr, patch, skipSave = false) {
+      if (!state.entries[personId]) state.entries[personId] = {};
+      const current = state.entries[personId][dateStr] || { status: '', hours: '', inti: '', tambahan: '' };
+      const updated = { ...current, ...patch };
+
+      // Normalize hours
+      if (updated.hours === '' || updated.hours === null || updated.hours === undefined) {
+        updated.hours = '';
+      } else {
+        const num = Number(updated.hours);
+        updated.hours = Number.isFinite(num) && num >= 0 ? Math.min(24, round2(num)) : '';
+      }
+
+      const isEmpty =
+        !updated.status &&
+        (updated.hours === '' || updated.hours === 0) &&
+        !String(updated.inti || '').trim() &&
+        !String(updated.tambahan || '').trim();
+
+      if (isEmpty) {
+        delete state.entries[personId][dateStr];
+        if (Object.keys(state.entries[personId]).length === 0) {
+          delete state.entries[personId];
+        }
+      } else {
+        state.entries[personId][dateStr] = updated;
+      }
+      if (!skipSave) saveState();
+    }
+
+    // =========================================================
+    // CALCULATIONS
+    // =========================================================
+    function getMonthStats(personId, monthIndex) {
+      const totalDays = daysInMonth(monthIndex);
+      let hours = 0;
+      let counts = { Masuk: 0, Sakit: 0, Ijin: 0, Cuti: 0, Libur: 0 };
+      let tupoksiIntiCount = 0;
+      let tupoksiTambahanCount = 0;
+      let filledDays = 0;
+
+      for (let d = 1; d <= totalDays; d++) {
+        const ds = makeDateStr(monthIndex, d);
+        const e = state.entries[personId]?.[ds];
+        if (!e) continue;
+        filledDays++;
+        if (e.status && counts.hasOwnProperty(e.status)) {
+          counts[e.status]++;
+        }
+        const h = Number(e.hours);
+        if (Number.isFinite(h) && h > 0) {
+          hours += h;
+        }
+        if (String(e.inti || '').trim()) tupoksiIntiCount++;
+        if (String(e.tambahan || '').trim()) tupoksiTambahanCount++;
+      }
+
+      hours = round2(hours);
+      return {
+        hours,
+        counts,
+        tupoksiIntiCount,
+        tupoksiTambahanCount,
+        filledDays,
+        totalDays,
+        status: getHourStatus(hours),
+      };
+    }
+
+    function getYearTotal(personId) {
+      let sum = 0;
+      for (let m = 0; m < 12; m++) {
+        sum += getMonthStats(personId, m).hours;
+      }
+      return round2(sum);
+    }
+
+    // =========================================================
+    // NAVIGATION & GLOBAL CONTROLS
+    // =========================================================
+    function initMonthSelect() {
+      const sel = document.getElementById('monthSelect');
+      sel.innerHTML = MONTHS.map((name, idx) => `<option value="${idx}">${name} ${YEAR}</option>`).join('');
+      sel.value = String(ui.month);
+      updateMonthButtons();
+    }
+
+    function updateMonthButtons() {
+      document.getElementById('btnPrevMonth').disabled = ui.month === 0;
+      document.getElementById('btnNextMonth').disabled = ui.month === 11;
+    }
+
+    function setMonth(m) {
+      ui.month = Math.max(0, Math.min(11, m));
+      document.getElementById('monthSelect').value = String(ui.month);
+      updateMonthButtons();
+      renderActiveView();
+    }
+
+    function changeMonth(delta) {
+      setMonth(ui.month + delta);
+    }
+
+    function switchView(view) {
+      ui.view = view;
+      ['daily', 'recap', 'matrix'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`tab-${v}`);
+        if (v === view) {
+          btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-pill';
+        } else {
+          btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-emerald-700 hover:bg-emerald-100/80';
+        }
+      });
+      renderActiveView();
+    }
+
+    function jumpToPersonMonth(personId, monthIndex) {
+      ui.personId = personId;
+      ui.month = monthIndex;
+      document.getElementById('monthSelect').value = String(monthIndex);
+      updateMonthButtons();
+      switchView('daily');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderActiveView() {
+      if (ui.view === 'daily') renderDailyView();
+      else if (ui.view === 'recap') renderRecapView();
+      else if (ui.view === 'matrix') renderMatrixView();
+    }
+
+    // =========================================================
+    // VIEW 1: DAILY ENTRY
+    // =========================================================
+    function selectPerson(id) {
+      ui.personId = id;
+      renderDailyView();
+    }
+
+    function setDailyFilter(filter) {
+      ui.dailyFilter = filter;
+      renderDailyFilterButtons();
+      renderDailyContent();
+    }
+
+    function setDailyDisplayMode(mode) {
+      ui.dailyMode = mode;
+      renderDailyModeButtons();
+      renderDailyContent();
+    }
+
+    function renderDailyFilterButtons() {
+      document.querySelectorAll('.dfilter-btn').forEach(btn => {
+        const active = btn.dataset.dfilter === ui.dailyFilter;
+        btn.className = active
+          ? 'dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition bg-emerald-600 text-white border-emerald-600 shadow-sm'
+          : 'dfilter-btn text-xs font-bold px-3 py-1.5 rounded-full border transition bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+      });
+    }
+
+    function renderDailyModeButtons() {
+      const tableBtn = document.getElementById('mode-table');
+      const calBtn = document.getElementById('mode-calendar');
+      tableBtn.className = ui.dailyMode === 'table'
+        ? 'px-3 py-1 rounded-xl text-xs font-bold transition bg-white text-emerald-800 shadow-sm'
+        : 'px-3 py-1 rounded-xl text-xs font-bold transition text-emerald-600 hover:text-emerald-800';
+      calBtn.className = ui.dailyMode === 'calendar'
+        ? 'px-3 py-1 rounded-xl text-xs font-bold transition bg-white text-emerald-800 shadow-sm'
+        : 'px-3 py-1 rounded-xl text-xs font-bold transition text-emerald-600 hover:text-emerald-800';
+      document.getElementById('dailyTableContainer').classList.toggle('hidden', ui.dailyMode !== 'table');
+      document.getElementById('dailyCalendarContainer').classList.toggle('hidden', ui.dailyMode !== 'calendar');
+    }
+
+    function renderPersonPicker() {
+      const grid = document.getElementById('personPickerGrid');
+      let pasCount = 0;
+
+      grid.innerHTML = state.team.map(person => {
+        const st = getMonthStats(person.id, ui.month);
+        if (st.status.key === 'pas') pasCount++;
+        const selected = person.id === ui.personId;
+        const shortName = person.name.split(' ')[0];
+        return `
+          <button type="button" onclick="selectPerson(${person.id})"
+            class="group flex items-center gap-2 p-2 rounded-2xl border-2 text-left transition-all active:scale-95 ${
+              selected
+                ? 'bg-emerald-600 border-emerald-700 text-white shadow-pill'
+                : 'bg-emerald-50/50 hover:bg-emerald-50 border-emerald-100 hover:border-emerald-300 text-emerald-900'
+            }">
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center text-lg shrink-0 ${
+              selected ? 'bg-white/20' : 'bg-white border border-emerald-100 shadow-sm'
+            }">${escapeHtml(person.avatar)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold truncate leading-tight">${escapeHtml(shortName)}</div>
+              <div class="flex items-center gap-1 mt-0.5">
+                <span class="w-2 h-2 rounded-full shrink-0 ${st.status.dot} ${selected ? 'ring-1 ring-white' : ''}"></span>
+                <span class="text-[11px] font-semibold truncate ${selected ? 'text-emerald-50' : st.status.text}">${fmtNum(st.hours)} j</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('chipSummaryCount').textContent = `${pasCount}/12 Hijau`;
+    }
+
+    function renderPersonHero() {
+      const person = state.team.find(p => p.id === ui.personId) || state.team[0];
+      const st = getMonthStats(person.id, ui.month);
+      const hs = st.status;
+      const scaleMax = Math.max(200, Math.ceil((st.hours + 10) / 10) * 10);
+      const pct = Math.min(100, (st.hours / scaleMax) * 100);
+      const minPct = (MIN_HOURS / scaleMax) * 100;
+      const maxPct = (MAX_HOURS / scaleMax) * 100;
+      const greenWidth = maxPct - minPct;
+
+      const card = document.getElementById('personHeroCard');
+      card.className = `rounded-3xl p-4 sm:p-5 shadow-soft border-2 transition-colors duration-300 ${hs.heroBg}`;
+      card.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Profile -->
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-emerald-200 shadow-sm flex items-center justify-center text-3xl sm:text-4xl shrink-0">
+              ${escapeHtml(person.avatar)}
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="font-display font-bold text-xl sm:text-2xl text-emerald-950 leading-tight">${escapeHtml(person.name)}</h1>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/80 text-emerald-700 border border-emerald-200">${escapeHtml(person.role)}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-medium mt-1 flex items-center gap-1.5 ${hs.text}">
+                <span class="text-base">${hs.face}</span>
+                <span>${hs.msg}</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Big Hour Total -->
+          <div class="flex items-center gap-3 bg-white/90 rounded-2xl px-4 py-3 border border-emerald-100 shadow-sm self-start lg:self-auto shrink-0">
+            <div class="text-right">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-600">Total Jam ${MONTHS[ui.month]}</div>
+              <div class="flex items-baseline gap-1.5 justify-end">
+                <span class="font-display font-bold text-3xl leading-none ${hs.text}">${fmtNum(st.hours)}</span>
+                <span class="text-xs font-bold text-emerald-700">jam</span>
+              </div>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 ${hs.pill} text-center min-w-[74px]">
+              <div>${hs.label.toUpperCase()}</div>
+              <div class="text-[10px] font-bold opacity-80">${hs.colorName}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar with 112,5 & 170 Markers -->
+        <div class="mt-4 pt-3.5 border-t border-emerald-200/60">
+          <div class="relative pt-1 pb-5">
+            <div class="h-4 w-full bg-emerald-100/70 rounded-full overflow-hidden relative border border-emerald-200/80">
+              <!-- Ideal Green Zone Hint -->
+              <div class="absolute top-0 bottom-0 bg-emerald-200/55 border-x border-dashed border-emerald-500/70" style="left:${minPct}%; width:${greenWidth}%;"></div>
+              <!-- Actual Fill -->
+              <div class="h-full rounded-full transition-all duration-300 relative z-10 ${hs.bar}" style="width:${pct}%"></div>
+            </div>
+            <!-- Min Tick -->
+            <div class="absolute top-0 bottom-4 border-l-2 border-rose-500 pointer-events-none z-20" style="left:${minPct}%"></div>
+            <div class="absolute bottom-0 text-[10px] font-bold text-rose-600 -translate-x-1/2 whitespace-nowrap" style="left:${minPct}%">112,5</div>
+            <!-- Max Tick -->
+            <div class="absolute top-0 bottom-4 border-l-2 border-amber-500 pointer-events-none z-20" style="left:${maxPct}%"></div>
+            <div class="absolute bottom-0 text-[10px] font-bold text-amber-700 -translate-x-1/2 whitespace-nowrap" style="left:${maxPct}%">170</div>
+            <!-- Scale edges -->
+            <div class="absolute bottom-0 left-0 text-[10px] font-semibold text-emerald-600">0</div>
+            <div class="absolute bottom-0 right-0 text-[10px] font-semibold text-emerald-600">${scaleMax} jam</div>
+          </div>
+
+          <!-- Status Mini Chips -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${STATUS_LIST.map(s => `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold border ${STATUS_STYLES[s].badge}">
+                  <span>${STATUS_STYLES[s].emoji}</span>
+                  <span>${s}: ${st.counts[s]}</span>
+                </span>
+              `).join('')}
+            </div>
+            <span class="text-[11px] font-bold text-emerald-700 bg-white/80 px-2.5 py-1 rounded-full border border-emerald-200">
+              Terisi ${st.filledDays}/${st.totalDays} hari · Tupoksi Inti: ${st.tupoksiIntiCount} · Tambahan: ${st.tupoksiTambahanCount}
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDailyView() {
+      renderPersonPicker();
+      renderPersonHero();
+      renderDailyFilterButtons();
+      renderDailyModeButtons();
+      renderDailyContent();
+    }
+
+    function renderDailyContent() {
+      if (ui.dailyMode === 'table') {
+        renderDailyTable();
+      } else {
+        renderDailyCalendar();
+      }
+    }
+
+    function matchesDailyFilter(entry) {
+      if (ui.dailyFilter === 'all') return true;
+      if (ui.dailyFilter === 'Masuk') return entry.status === 'Masuk';
+      if (ui.dailyFilter === 'empty') {
+        return !entry.status && !entry.hours && !String(entry.inti || '').trim() && !String(entry.tambahan || '').trim();
+      }
+      if (ui.dailyFilter === 'leave') {
+        return ['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(entry.status);
+      }
+      return true;
+    }
+
+    function renderDailyTable() {
+      const tbody = document.getElementById('dailyTableBody');
+      const totalDays = daysInMonth(ui.month);
+      const rows = [];
+
+      for (let d = 1; d <= totalDays; d++) {
+        const ds = makeDateStr(ui.month, d);
+        const entry = getEntry(ui.personId, ds);
+        if (!matchesDailyFilter(entry)) continue;
+
+        const dow = getDayOfWeek(ui.month, d);
+        const weekend = dow === 0 || dow === 6;
+        const holidayName = FIXED_HOLIDAYS[ds] || '';
+        const statusKey = entry.status || '';
+        const stStyle = STATUS_STYLES[statusKey] || STATUS_STYLES[''];
+        const rowBg = holidayName
+          ? 'bg-rose-50/45'
+          : weekend
+            ? 'bg-emerald-50/45'
+            : 'bg-white hover:bg-emerald-50/35';
+
+        rows.push(`
+          <tr class="${rowBg} transition-colors align-top" data-date="${ds}">
+            <td class="py-2.5 px-3.5">
+              <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl flex flex-col items-center justify-center font-display font-bold text-sm leading-none shrink-0 ${
+                  holidayName || weekend
+                    ? 'bg-rose-100 text-rose-700 border border-rose-200'
+                    : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                }">
+                  ${d}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold ${holidayName || weekend ? 'text-rose-600' : 'text-emerald-900'}">${DAYS_ID[dow]}</div>
+                  <div class="text-[11px] text-emerald-600/80">${MONTHS_SHORT[ui.month]} ${YEAR}</div>
+                  ${holidayName ? `<div class="text-[10px] font-bold text-rose-600 leading-tight mt-0.5">${escapeHtml(holidayName)}</div>` : ''}
+                </div>
+              </div>
+            </td>
+
+            <td class="py-2.5 px-2.5">
+              <select aria-label="Status ${ds}" onchange="handleInlineChange('${ds}', 'status', this.value)"
+                class="status-select w-full text-xs font-bold rounded-xl border py-2 pl-2.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400 transition ${stStyle.badge}">
+                <option value="">— Pilih —</option>
+                ${STATUS_LIST.map(s => `<option value="${s}" ${statusKey === s ? 'selected' : ''}>${STATUS_STYLES[s].emoji} ${s}</option>`).join('')}
+              </select>
+            </td>
+
+            <td class="py-2.5 px-2.5">
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" onclick="stepInlineHours('${ds}', -0.5)" title="Kurangi 0,5 jam"
+                  class="w-7 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs active:scale-95 transition">−</button>
+                <input type="number" step="0.5" min="0" max="24" placeholder="0"
+                  aria-label="Jam kerja ${ds}"
+                  id="hrs-${ds}"
+                  value="${entry.hours === '' ? '' : entry.hours}"
+                  oninput="handleInlineChange('${ds}', 'hours', this.value)"
+                  class="no-spin w-16 h-8 text-center font-display font-bold text-sm rounded-xl border border-emerald-200 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 focus:outline-none text-emerald-900" />
+                <button type="button" onclick="stepInlineHours('${ds}', 0.5)" title="Tambah 0,5 jam"
+                  class="w-7 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs active:scale-95 transition">+</button>
+              </div>
+            </td>
+
+            <td class="py-2.5 px-3">
+              <textarea rows="1" placeholder="Tupoksi inti..."
+                aria-label="Tupoksi inti ${ds}"
+                oninput="handleInlineChange('${ds}', 'inti', this.value)"
+                class="auto-field w-full text-xs sm:text-sm rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 py-2 placeholder:text-emerald-300 leading-snug">${escapeHtml(entry.inti)}</textarea>
+            </td>
+
+            <td class="py-2.5 px-3">
+              <textarea rows="1" placeholder="Tupoksi tambahan..."
+                aria-label="Tupoksi tambahan ${ds}"
+                oninput="handleInlineChange('${ds}', 'tambahan', this.value)"
+                class="auto-field w-full text-xs sm:text-sm rounded-xl border border-emerald-200/80 bg-white/90 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none px-2.5 py-2 placeholder:text-emerald-300 leading-snug">${escapeHtml(entry.tambahan)}</textarea>
+            </td>
+
+            <td class="py-2.5 px-2 text-center no-print">
+              <button type="button" onclick="openDayModal('${ds}')" title="Buka Editor Detail"
+                class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-500 hover:text-white text-emerald-700 border border-emerald-200 transition inline-flex items-center justify-center text-xs font-bold">
+                ✎
+              </button>
+            </td>
+          </tr>
+        `);
+      }
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 text-center">
+              <div class="text-4xl mb-2">🌿</div>
+              <div class="font-display font-bold text-emerald-800">Tidak ada hari yang cocok dengan filter ini</div>
+              <button type="button" onclick="setDailyFilter('all')" class="mt-2 text-xs font-bold text-emerald-600 underline hover:text-emerald-800">Tampilkan semua hari</button>
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = rows.join('');
+      }
+    }
+
+    function handleInlineChange(dateStr, field, value) {
+      const patch = {};
+      if (field === 'status') {
+        patch.status = value;
+        const cur = getEntry(ui.personId, dateStr);
+        // Helpful default: auto-set 0 when choosing non-Masuk if currently blank, or 7.5 when choosing Masuk if currently blank
+        if (['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(value) && (cur.hours === '' || cur.hours === undefined)) {
+          patch.hours = 0;
+        } else if (value === 'Masuk' && (cur.hours === '' || cur.hours === 0)) {
+          patch.hours = 7.5;
+        }
+        setEntry(ui.personId, dateStr, patch);
+        // Refresh row styling + hours field smoothly
+        renderPersonPicker();
+        renderPersonHero();
+        renderDailyTable();
+        return;
+      }
+
+      patch[field] = value;
+      setEntry(ui.personId, dateStr, patch);
+      // Avoid re-rendering textarea to keep cursor focus intact!
+      renderPersonPicker();
+      renderPersonHero();
+    }
+
+    function stepInlineHours(dateStr, delta) {
+      const cur = getEntry(ui.personId, dateStr);
+      const next = Math.max(0, Math.min(24, round2((Number(cur.hours) || 0) + delta)));
+      const patch = { hours: next };
+      if (!cur.status && next > 0) patch.status = 'Masuk';
+      setEntry(ui.personId, dateStr, patch);
+      renderPersonPicker();
+      renderPersonHero();
+      renderDailyTable();
+    }
+
+    function renderDailyCalendar() {
+      const grid = document.getElementById('dailyCalendarGrid');
+      const totalDays = daysInMonth(ui.month);
+      // Monday-first offset: (getDay() + 6) % 7
+      const firstOffset = (getDayOfWeek(ui.month, 1) + 6) % 7;
+      const cells = [];
+
+      for (let i = 0; i < firstOffset; i++) {
+        cells.push(`<div class="min-h-[82px] sm:min-h-[104px] rounded-2xl bg-emerald-50/35 border border-dashed border-emerald-100"></div>`);
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const ds = makeDateStr(ui.month, d);
+        const entry = getEntry(ui.personId, ds);
+        const weekend = isWeekend(ui.month, d);
+        const holidayName = FIXED_HOLIDAYS[ds] || '';
+        const stStyle = STATUS_STYLES[entry.status || ''] || STATUS_STYLES[''];
+        const hasHours = Number(entry.hours) > 0;
+        const dimmed = !matchesDailyFilter(entry);
+
+        cells.push(`
+          <button type="button" onclick="openDayModal('${ds}')"
+            class="min-h-[82px] sm:min-h-[104px] rounded-2xl border-2 p-1.5 sm:p-2 text-left flex flex-col justify-between transition hover:-translate-y-0.5 hover:shadow-md ${stStyle.cell} ${
+              dimmed ? 'opacity-35' : ''
+            }">
+            <div class="flex items-start justify-between gap-1">
+              <span class="font-display font-bold text-xs sm:text-sm leading-none ${holidayName || weekend ? 'text-rose-600' : 'text-emerald-900'}">${d}</span>
+              ${entry.status ? `<span class="text-xs sm:text-sm leading-none" title="${entry.status}">${stStyle.emoji}</span>` : ''}
+            </div>
+            <div class="space-y-1">
+              ${holidayName ? `<div class="hidden sm:block text-[9px] font-bold text-rose-600 leading-tight truncate" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</div>` : ''}
+              ${entry.inti ? `<div class="hidden sm:block text-[10px] text-emerald-800/80 line-clamp-2 leading-tight">${escapeHtml(entry.inti)}</div>` : ''}
+              <div class="flex items-center justify-between gap-1">
+                ${entry.status ? `<span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${stStyle.badge} truncate">${entry.status}</span>` : '<span></span>'}
+                ${hasHours ? `<span class="text-[10px] sm:text-xs font-display font-bold text-emerald-700">${fmtNum(entry.hours)}j</span>` : ''}
+              </div>
+            </div>
+          </button>
+        `);
+      }
+
+      grid.innerHTML = cells.join('');
+    }
+
+    // =========================================================
+    // QUICK FILL HELPERS
+    // =========================================================
+    function quickFillWeekdays(hoursVal) {
+      const totalDays = daysInMonth(ui.month);
+      let count = 0;
+      for (let d = 1; d <= totalDays; d++) {
+        const ds = makeDateStr(ui.month, d);
+        if (isWeekend(ui.month, d) || FIXED_HOLIDAYS[ds]) continue;
+        const cur = getEntry(ui.personId, ds);
+        if (!cur.status && !cur.hours) {
+          setEntry(ui.personId, ds, { status: 'Masuk', hours: hoursVal }, true);
+          count++;
+        }
+      }
+      if (count > 0) saveState();
+      renderDailyView();
+      if (count > 0) showToast(`Berhasil mengisi ${count} hari kerja kosong = Masuk (${fmtNum(hoursVal)} jam).`);
+      else showToast('Semua hari kerja di bulan ini sudah terisi.', 'info');
+    }
+
+    function quickFillWeekends() {
+      const totalDays = daysInMonth(ui.month);
+      let count = 0;
+      for (let d = 1; d <= totalDays; d++) {
+        if (!isWeekend(ui.month, d)) continue;
+        const ds = makeDateStr(ui.month, d);
+        const cur = getEntry(ui.personId, ds);
+        if (!cur.status) {
+          setEntry(ui.personId, ds, { status: 'Libur', hours: 0 }, true);
+          count++;
+        }
+      }
+      if (count > 0) saveState();
+      renderDailyView();
+      if (count > 0) showToast(`Berhasil menandai ${count} hari akhir pekan = Libur.`);
+      else showToast('Semua hari akhir pekan sudah bertanda status.', 'info');
+    }
+
+    function quickFillHolidays() {
+      const totalDays = daysInMonth(ui.month);
+      let count = 0;
+      for (let d = 1; d <= totalDays; d++) {
+        const ds = makeDateStr(ui.month, d);
+        if (!FIXED_HOLIDAYS[ds]) continue;
+        setEntry(ui.personId, ds, { status: 'Libur', hours: 0, inti: FIXED_HOLIDAYS[ds] });
+        count++;
+      }
+      renderDailyView();
+      if (count > 0) showToast(`Berhasil menandai ${count} libur nasional tetap di bulan ${MONTHS[ui.month]}.`);
+      else showToast(`Tidak ada libur nasional tetap di bulan ${MONTHS[ui.month]}.`, 'info');
+    }
+
+    function confirmClearPersonMonth() {
+      const person = state.team.find(p => p.id === ui.personId);
+      openConfirmModal(
+        'Kosongkan Bulan Ini?',
+        `Semua catatan ${person.name} pada bulan ${MONTHS[ui.month]} ${YEAR} akan dihapus.`,
+        () => {
+          const totalDays = daysInMonth(ui.month);
+          for (let d = 1; d <= totalDays; d++) {
+            const ds = makeDateStr(ui.month, d);
+            if (state.entries[ui.personId]?.[ds]) {
+              delete state.entries[ui.personId][ds];
+            }
+          }
+          if (state.entries[ui.personId] && Object.keys(state.entries[ui.personId]).length === 0) {
+            delete state.entries[ui.personId];
+          }
+          saveState();
+          renderDailyView();
+          showToast(`Data ${person.name} (${MONTHS[ui.month]}) telah dikosongkan.`);
+        }
+      );
+    }
+
+    // =========================================================
+    // VIEW 2: REKAP 12 ORANG
+    // =========================================================
+    function setRecapFilter(f) {
+      ui.recapFilter = f;
+      renderRecapView();
+    }
+
+    function renderRecapView() {
+      const rows = state.team.map(person => ({
+        person,
+        stats: getMonthStats(person.id, ui.month),
+      }));
+
+      // KPIs
+      const totalTeamHours = round2(rows.reduce((s, r) => s + r.stats.hours, 0));
+      const countKurang = rows.filter(r => r.stats.status.key === 'kurang').length;
+      const countPas = rows.filter(r => r.stats.status.key === 'pas').length;
+      const countLebih = rows.filter(r => r.stats.status.key === 'lebih').length;
+
+      document.getElementById('recapKpiGrid').innerHTML = `
+        <div class="bg-white rounded-3xl p-4 shadow-card border border-emerald-200 flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center text-2xl shrink-0">⏱️</div>
+          <div>
+            <div class="text-[11px] font-bold text-emerald-600 uppercase">Total Jam Tim</div>
+            <div class="font-display font-bold text-2xl text-emerald-900 leading-tight">${fmtNum(totalTeamHours)}</div>
+            <div class="text-[11px] font-semibold text-emerald-600">Rata² ${fmtNum(totalTeamHours / 12)} j/orang</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-card border-2 border-emerald-300 flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shrink-0">🥳</div>
+          <div>
+            <div class="text-[11px] font-bold text-emerald-700 uppercase">Hijau / Pas</div>
+            <div class="font-display font-bold text-2xl text-emerald-700 leading-tight">${countPas} <span class="text-sm font-sans text-emerald-500">/ 12</span></div>
+            <div class="text-[11px] font-semibold text-emerald-600">112,5 – 170 jam</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-card border-2 border-rose-200 flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl shrink-0">🥺</div>
+          <div>
+            <div class="text-[11px] font-bold text-rose-600 uppercase">Merah / Kurang</div>
+            <div class="font-display font-bold text-2xl text-rose-600 leading-tight">${countKurang} <span class="text-sm font-sans text-rose-400">/ 12</span></div>
+            <div class="text-[11px] font-semibold text-rose-500">&lt; 112,5 jam</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-card border-2 border-amber-300 flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0">😅</div>
+          <div>
+            <div class="text-[11px] font-bold text-amber-700 uppercase">Kuning / Lebih</div>
+            <div class="font-display font-bold text-2xl text-amber-700 leading-tight">${countLebih} <span class="text-sm font-sans text-amber-500">/ 12</span></div>
+            <div class="text-[11px] font-semibold text-amber-600">&gt; 170 jam</div>
+          </div>
+        </div>
+      `;
+
+      // Chart
+      document.getElementById('chartSubtitle').textContent = `Perbandingan total jam kerja periode ${MONTHS[ui.month]} ${YEAR}`;
+      const maxVal = Math.max(200, ...rows.map(r => Math.ceil((r.stats.hours + 10) / 10) * 10));
+      const minPos = (MIN_HOURS / maxVal) * 100;
+      const maxPos = (MAX_HOURS / maxVal) * 100;
+
+      document.getElementById('recapBarChart').innerHTML = rows.map(r => {
+        const pct = Math.min(100, (r.stats.hours / maxVal) * 100);
+        const hs = r.stats.status;
+        return `
+          <div class="flex items-center gap-2.5 sm:gap-3 group cursor-pointer" onclick="jumpToPersonMonth(${r.person.id}, ${ui.month})">
+            <div class="w-28 sm:w-36 flex items-center gap-2 shrink-0 min-w-0">
+              <span class="text-base">${escapeHtml(r.person.avatar)}</span>
+              <span class="text-xs font-bold text-emerald-900 truncate group-hover:text-emerald-600 transition">${escapeHtml(r.person.name)}</span>
+            </div>
+            <div class="flex-1 relative h-6 bg-emerald-50 rounded-full overflow-hidden border border-emerald-100">
+              <div class="absolute top-0 bottom-0 bg-emerald-100/70" style="left:${minPos}%; width:${maxPos - minPos}%;"></div>
+              <div class="h-full rounded-full transition-all duration-300 relative z-10 ${hs.bar}" style="width:${pct}%"></div>
+              <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-rose-500/80 z-20" style="left:${minPos}%"></div>
+              <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-amber-500/80 z-20" style="left:${maxPos}%"></div>
+            </div>
+            <div class="w-16 sm:w-20 text-right shrink-0">
+              <span class="font-display font-bold text-xs sm:text-sm ${hs.text}">${fmtNum(r.stats.hours)} j</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Filter buttons
+      document.querySelectorAll('.rfilter-btn').forEach(btn => {
+        const active = btn.dataset.rfilter === ui.recapFilter;
+        btn.className = active
+          ? 'rfilter-btn px-2.5 py-1 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-sm'
+          : 'rfilter-btn px-2.5 py-1 rounded-xl text-xs font-bold transition text-emerald-700 hover:bg-emerald-100';
+      });
+
+      // Filter & Sort Table
+      let filtered = rows.filter(r => ui.recapFilter === 'all' || r.stats.status.key === ui.recapFilter);
+      const sortBy = document.getElementById('recapSort').value;
+      if (sortBy === 'hours_desc') filtered.sort((a, b) => b.stats.hours - a.stats.hours);
+      else if (sortBy === 'hours_asc') filtered.sort((a, b) => a.stats.hours - b.stats.hours);
+      else if (sortBy === 'name') filtered.sort((a, b) => a.person.name.localeCompare(b.person.name, 'id'));
+      else filtered.sort((a, b) => a.person.id - b.person.id);
+
+      document.getElementById('recapTableSubtitle').textContent = `Menampilkan ${filtered.length} dari 12 anggota — ${MONTHS[ui.month]} ${YEAR}`;
+
+      const tbody = document.getElementById('recapTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="py-10 text-center">
+              <div class="text-3xl mb-1.5">🍃</div>
+              <div class="text-sm font-bold text-emerald-800">Tidak ada anggota dengan kategori warna ini di bulan ${MONTHS[ui.month]}.</div>
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filtered.map(r => {
+          const st = r.stats;
+          const hs = st.status;
+          return `
+            <tr class="hover:bg-emerald-50/50 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xs font-bold text-emerald-400 w-5">${r.person.id}.</span>
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-lg shrink-0">${escapeHtml(r.person.avatar)}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-emerald-950 truncate">${escapeHtml(r.person.name)}</div>
+                    <div class="text-[11px] text-emerald-600 truncate">${escapeHtml(r.person.role)}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-2.5 text-center font-bold text-emerald-700">${st.counts.Masuk}</td>
+              <td class="py-3 px-2.5 text-center font-bold ${st.counts.Sakit > 0 ? 'text-rose-600' : 'text-emerald-300'}">${st.counts.Sakit}</td>
+              <td class="py-3 px-2.5 text-center font-bold ${st.counts.Ijin > 0 ? 'text-sky-600' : 'text-emerald-300'}">${st.counts.Ijin}</td>
+              <td class="py-3 px-2.5 text-center font-bold ${st.counts.Cuti > 0 ? 'text-violet-600' : 'text-emerald-300'}">${st.counts.Cuti}</td>
+              <td class="py-3 px-2.5 text-center font-bold ${st.counts.Libur > 0 ? 'text-slate-600' : 'text-emerald-300'}">${st.counts.Libur}</td>
+              <td class="py-3 px-2.5 text-center">
+                <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full" title="Inti / Tambahan">${st.tupoksiIntiCount} / ${st.tupoksiTambahanCount}</span>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <span class="font-display font-bold text-base ${hs.text}">${fmtNum(st.hours)}</span>
+                <span class="text-[11px] font-semibold text-emerald-600"> j</span>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold border ${hs.pill}">
+                  <span class="w-2 h-2 rounded-full ${hs.dot}"></span>
+                  ${hs.label}
+                </span>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <button type="button" onclick="jumpToPersonMonth(${r.person.id}, ${ui.month})"
+                  class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white transition">
+                  Isi / Lihat
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Totals Footer
+      const sum = (fn) => filtered.reduce((acc, r) => acc + fn(r), 0);
+      document.getElementById('recapTableFoot').innerHTML = `
+        <tr>
+          <td class="py-3 px-4 text-emerald-900">Total (${filtered.length} orang)</td>
+          <td class="py-3 px-2.5 text-center text-emerald-800">${sum(r => r.stats.counts.Masuk)}</td>
+          <td class="py-3 px-2.5 text-center text-rose-700">${sum(r => r.stats.counts.Sakit)}</td>
+          <td class="py-3 px-2.5 text-center text-sky-700">${sum(r => r.stats.counts.Ijin)}</td>
+          <td class="py-3 px-2.5 text-center text-violet-700">${sum(r => r.stats.counts.Cuti)}</td>
+          <td class="py-3 px-2.5 text-center text-slate-700">${sum(r => r.stats.counts.Libur)}</td>
+          <td class="py-3 px-2.5 text-center text-emerald-800">${sum(r => r.stats.tupoksiIntiCount)} / ${sum(r => r.stats.tupoksiTambahanCount)}</td>
+          <td class="py-3 px-3 text-center font-display text-base text-emerald-900">${fmtNum(sum(r => r.stats.hours))} j</td>
+          <td colspan="2" class="py-3 px-3 text-center text-[11px] text-emerald-600">Target: 112,5–170 j/org</td>
+        </tr>
+      `;
+    }
+
+    // =========================================================
+    // VIEW 3: MATRIX 2027
+    // =========================================================
+    function renderMatrixView() {
+      const tbody = document.getElementById('matrixTableBody');
+      let totalCellsPas = 0;
+      let totalCellsKurang = 0;
+      let totalCellsLebih = 0;
+
+      tbody.innerHTML = state.team.map(person => {
+        let yearTotal = 0;
+        const cells = [];
+        for (let m = 0; m < 12; m++) {
+          const st = getMonthStats(person.id, m);
+          yearTotal += st.hours;
+          if (st.status.key === 'pas') totalCellsPas++;
+          else if (st.status.key === 'kurang') totalCellsKurang++;
+          else totalCellsLebih++;
+
+          cells.push(`
+            <td class="p-1 text-center">
+              <button type="button" onclick="jumpToPersonMonth(${person.id}, ${m})"
+                title="${escapeHtml(person.name)} — ${MONTHS[m]} ${YEAR}: ${fmtNum(st.hours)} jam (${st.status.label})"
+                class="w-full py-2 px-1 rounded-xl border font-display font-bold text-xs transition active:scale-95 ${st.status.cellBg} ${
+                  m === ui.month ? 'ring-2 ring-emerald-500 ring-offset-1' : ''
+                }">
+                ${fmtNum(st.hours)}
+              </button>
+            </td>
+          `);
+        }
+        yearTotal = round2(yearTotal);
+        const avg = round2(yearTotal / 12);
+        const avgSt = getHourStatus(avg);
+
+        return `
+          <tr class="hover:bg-emerald-50/40 transition">
+            <td class="matrix-sticky-col bg-white py-2 px-3.5 border-r border-emerald-100">
+              <div class="flex items-center gap-2">
+                <span class="text-base">${escapeHtml(person.avatar)}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-emerald-950 truncate">${escapeHtml(person.name)}</div>
+                  <div class="text-[10px] text-emerald-600 truncate">${escapeHtml(person.role)}</div>
+                </div>
+              </div>
+            </td>
+            ${cells.join('')}
+            <td class="py-2 px-2 text-center font-display font-bold text-emerald-900 bg-emerald-50/80 border-l border-emerald-200">${fmtNum(yearTotal)}</td>
+            <td class="py-2 px-2 text-center font-display font-bold ${avgSt.text} bg-emerald-50/80">${fmtNum(avg)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('matrixSummaryStrip').innerHTML = `
+        <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-800">🟩 Total Bulan Hijau (Pas)</span>
+          <span class="font-display font-bold text-xl text-emerald-700">${totalCellsPas} <span class="text-xs font-sans">/ 144</span></span>
+        </div>
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5 flex items-center justify-between">
+          <span class="text-xs font-bold text-rose-700">🟥 Total Bulan Merah (Kurang)</span>
+          <span class="font-display font-bold text-xl text-rose-600">${totalCellsKurang} <span class="text-xs font-sans">/ 144</span></span>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-800">🟨 Total Bulan Kuning (Lebih)</span>
+          <span class="font-display font-bold text-xl text-amber-700">${totalCellsLebih} <span class="text-xs font-sans">/ 144</span></span>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // DAY EDITOR MODAL
+    // =========================================================
+    function openDayModal(dateStr) {
+      ui.modalDateStr = dateStr;
+      const person = state.team.find(p => p.id === ui.personId);
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      const entry = getEntry(ui.personId, dateStr);
+      ui.modalStatus = entry.status || '';
+
+      document.getElementById('dayModalPerson').textContent = `${person.avatar} ${person.name}`;
+      document.getElementById('dayModalDateTitle').textContent = `${DAYS_ID[dow]}, ${d} ${MONTHS[m - 1]} ${y}`;
+
+      const holNote = document.getElementById('dayModalHolidayNote');
+      if (FIXED_HOLIDAYS[dateStr]) {
+        holNote.textContent = `🎉 Libur Nasional Tetap: ${FIXED_HOLIDAYS[dateStr]}`;
+        holNote.classList.remove('hidden');
+      } else if (dow === 0 || dow === 6) {
+        holNote.textContent = `🌿 Akhir pekan (${DAYS_ID[dow]})`;
+        holNote.classList.remove('hidden');
+      } else {
+        holNote.classList.add('hidden');
+      }
+
+      document.getElementById('dayModalHours').value = entry.hours === '' ? '' : entry.hours;
+      document.getElementById('dayModalInti').value = entry.inti || '';
+      document.getElementById('dayModalTambahan').value = entry.tambahan || '';
+      renderDayModalStatusButtons();
+
+      document.getElementById('btnModalPrevDay').disabled = (dateStr === '2027-01-01');
+      document.getElementById('btnModalNextDay').disabled = (dateStr === '2027-12-31');
+
+      document.getElementById('dayModal').classList.remove('hidden');
+    }
+
+    function closeDayModal() {
+      document.getElementById('dayModal').classList.add('hidden');
+      ui.modalDateStr = null;
+    }
+
+    function renderDayModalStatusButtons() {
+      const box = document.getElementById('dayModalStatusButtons');
+      box.innerHTML = STATUS_LIST.map(s => {
+        const active = ui.modalStatus === s;
+        return `
+          <button type="button" onclick="selectModalStatus('${s}')"
+            class="flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-2xl border-2 text-[11px] font-bold transition active:scale-95 ${
+              active ? STATUS_STYLES[s].activeBtn : 'bg-emerald-50/50 border-emerald-100 text-emerald-800 hover:bg-emerald-100'
+            }">
+            <span class="text-base leading-none">${STATUS_STYLES[s].emoji}</span>
+            <span>${s}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModalStatus(s) {
+      ui.modalStatus = (ui.modalStatus === s) ? '' : s;
+      const hrsEl = document.getElementById('dayModalHours');
+      if (['Sakit', 'Ijin', 'Cuti', 'Libur'].includes(ui.modalStatus) && (hrsEl.value === '' || Number(hrsEl.value) === 0)) {
+        hrsEl.value = 0;
+      } else if (ui.modalStatus === 'Masuk' && (hrsEl.value === '' || Number(hrsEl.value) === 0)) {
+        hrsEl.value = 7.5;
+      }
+      renderDayModalStatusButtons();
+    }
+
+    function setModalHours(val) {
+      document.getElementById('dayModalHours').value = val;
+      if (val > 0 && !ui.modalStatus) {
+        ui.modalStatus = 'Masuk';
+        renderDayModalStatusButtons();
+      }
+    }
+
+    function stepModalHours(delta) {
+      const el = document.getElementById('dayModalHours');
+      const next = Math.max(0, Math.min(24, round2((Number(el.value) || 0) + delta)));
+      setModalHours(next);
+    }
+
+    function saveDayModal(keepOpen = false) {
+      if (!ui.modalDateStr) return;
+      const hoursVal = document.getElementById('dayModalHours').value;
+      setEntry(ui.personId, ui.modalDateStr, {
+        status: ui.modalStatus,
+        hours: hoursVal === '' ? '' : Number(hoursVal),
+        inti: document.getElementById('dayModalInti').value,
+        tambahan: document.getElementById('dayModalTambahan').value,
+      });
+      renderDailyView();
+      if (!keepOpen) {
+        closeDayModal();
+        showToast('Catatan harian berhasil disimpan! ✨');
+      }
+    }
+
+    function clearDayModal() {
+      if (!ui.modalDateStr) return;
+      setEntry(ui.personId, ui.modalDateStr, { status: '', hours: '', inti: '', tambahan: '' });
+      renderDailyView();
+      closeDayModal();
+      showToast('Catatan tanggal tersebut dihapus.');
+    }
+
+    function navigateDayModal(delta) {
+      if (!ui.modalDateStr) return;
+      // Save current changes first
+      saveDayModal(true);
+      const [y, m, d] = ui.modalDateStr.split('-').map(Number);
+      const nextDate = new Date(y, m - 1, d + delta);
+      if (nextDate.getFullYear() !== YEAR) return;
+      const nextMonth = nextDate.getMonth();
+      if (nextMonth !== ui.month) {
+        ui.month = nextMonth;
+        document.getElementById('monthSelect').value = String(ui.month);
+        updateMonthButtons();
+        renderDailyView();
+      }
+      openDayModal(`${YEAR}-${pad2(nextMonth + 1)}-${pad2(nextDate.getDate())}`);
+    }
+
+    // =========================================================
+    // TEAM & DATA MODAL
+    // =========================================================
+    function openTeamModal() {
+      const list = document.getElementById('teamEditorList');
+      list.innerHTML = state.team.map((p, idx) => `
+        <div class="flex items-center gap-2.5 p-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/40">
+          <div class="flex flex-col items-center gap-1 shrink-0">
+            <select id="tm-avatar-${idx}" class="w-12 h-11 text-xl text-center rounded-xl bg-white border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer">
+              ${AVATAR_CHOICES.map(em => `<option value="${em}" ${p.avatar === em ? 'selected' : ''}>${em}</option>`).join('')}
+            </select>
+            <span class="text-[10px] font-bold text-emerald-500">#${p.id}</span>
+          </div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <input type="text" id="tm-name-${idx}" value="${escapeHtml(p.name)}" placeholder="Nama anggota..."
+              class="w-full text-xs sm:text-sm font-bold text-emerald-950 bg-white border border-emerald-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-500" />
+            <input type="text" id="tm-role-${idx}" value="${escapeHtml(p.role)}" placeholder="Jabatan / Unit..."
+              class="w-full text-xs text-emerald-700 bg-white border border-emerald-100 rounded-xl px-2.5 py-1 focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('teamModal').classList.remove('hidden');
+    }
+
+    function closeTeamModal() {
+      document.getElementById('teamModal').classList.add('hidden');
+    }
+
+    function saveTeamProfiles() {
+      state.team = state.team.map((p, idx) => ({
+        id: p.id,
+        name: document.getElementById(`tm-name-${idx}`).value.trim() || `Anggota ${p.id}`,
+        role: document.getElementById(`tm-role-${idx}`).value.trim() || `Anggota ${p.id}`,
+        avatar: document.getElementById(`tm-avatar-${idx}`).value || '🌱',
+      }));
+      saveState();
+      closeTeamModal();
+      renderActiveView();
+      showToast('Profil 12 anggota berhasil diperbarui! 🎉');
+    }
+
+    function resetAllEntries() {
+      state.entries = {};
+      saveState();
+      closeTeamModal();
+      renderActiveView();
+      showToast('Semua catatan tahun 2027 telah direset.');
+    }
+
+    function loadDemoData() {
+      const m = ui.month;
+      const totalDays = daysInMonth(m);
+      const sampleInti = [
+        'Menyusun laporan kinerja mingguan',
+        'Rapat koordinasi evaluasi program',
+        'Verifikasi dokumen & administrasi',
+        'Pengolahan data monitoring lapangan',
+        'Pelayanan informasi & tindak lanjut',
+        'Penyusunan bahan paparan pimpinan',
+      ];
+      const sampleTambahan = [
+        'Pendampingan tim teknis',
+        'Arsip digital berkas bulanan',
+        'Bantu persiapan rapat lintas divisi',
+        '',
+        '',
+      ];
+
+      // Mix Merah (<112.5), Hijau (112.5–170), and Kuning (>170)
+      const profiles = [
+        { hours: 7.5, skipChance: 0 },     // ~157.5 (Hijau)
+        { hours: 8,   skipChance: 0 },     // ~168 (Hijau)
+        { hours: 5,   skipChance: 0.1 },   // ~95 (Merah)
+        { hours: 9,   skipChance: 0 },     // ~189 (Kuning)
+        { hours: 7.5, skipChance: 0.1 },   // ~142.5 (Hijau)
+        { hours: 4.5, skipChance: 0.15 },  // ~81 (Merah)
+        { hours: 7,   skipChance: 0 },     // ~147 (Hijau)
+        { hours: 9.5, skipChance: 0 },     // ~199.5 (Kuning)
+        { hours: 6.5, skipChance: 0.05 },  // ~130 (Hijau)
+        { hours: 7.5, skipChance: 0.05 },  // ~150 (Hijau)
+        { hours: 5.5, skipChance: 0.12 },  // ~99 (Merah)
+        { hours: 8.5, skipChance: 0 },     // ~178.5 (Kuning)
+      ];
+
+      state.team.forEach((person, idx) => {
+        const prof = profiles[idx];
+        for (let d = 1; d <= totalDays; d++) {
+          const ds = makeDateStr(m, d);
+          if (FIXED_HOLIDAYS[ds] || isWeekend(m, d)) {
+            setEntry(person.id, ds, { status: 'Libur', hours: 0, inti: FIXED_HOLIDAYS[ds] || '', tambahan: '' }, true);
+            continue;
+          }
+          const roll = ((d * 17 + idx * 13) % 100) / 100;
+          if (roll < prof.skipChance) {
+            const leaveType = roll < 0.04 ? 'Sakit' : (roll < 0.08 ? 'Ijin' : 'Cuti');
+            setEntry(person.id, ds, { status: leaveType, hours: 0, inti: `${leaveType} terencana`, tambahan: '' }, true);
+          } else {
+            const inti = sampleInti[(d + idx) % sampleInti.length];
+            const tambahan = sampleTambahan[(d + idx * 2) % sampleTambahan.length];
+            setEntry(person.id, ds, { status: 'Masuk', hours: prof.hours, inti, tambahan }, true);
+          }
+        }
+      });
+
+      saveState();
+      closeTeamModal();
+      renderActiveView();
+      showToast(`Data contoh ${MONTHS[m]} ${YEAR} berhasil dimuat! (Merah, Hijau & Kuning) 🪄`);
+    }
+
+    // =========================================================
+    // JSON BACKUP / RESTORE
+    // =========================================================
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+      downloadBlob(blob, `SIKAT_Backup_2027_${new Date().toISOString().slice(0, 10)}.json`);
+      showToast('Backup JSON berhasil diunduh! 💾');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.team) || parsed.team.length !== 12 || typeof parsed.entries !== 'object') {
+            showToast('Format file JSON tidak valid.', 'error');
+            return;
+          }
+          state = parsed;
+          saveState();
+          closeTeamModal();
+          renderActiveView();
+          showToast('Data berhasil dipulihkan dari Backup JSON! 🎉');
+        } catch (err) {
+          showToast('Gagal membaca file JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================
+    // CSV EXPORT
+    // =========================================================
+    function csvEscape(value) {
+      const str = String(value ?? '');
+      if (/[",\n\r]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function downloadCSV(filename, rows) {
+      const csvContent = '\uFEFF' + rows.map(row => row.map(csvEscape).join(',')).join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, filename);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportRecapMonthCSV() {
+      const m = ui.month;
+      const rows = [[
+        'No', 'Nama', 'Jabatan', 'Bulan', 'Tahun',
+        'Masuk', 'Sakit', 'Ijin', 'Cuti', 'Libur',
+        'Jml Tupoksi Inti', 'Jml Tupoksi Tambahan',
+        'Total Jam', 'Status Target', 'Keterangan Warna'
+      ]];
+
+      state.team.forEach(p => {
+        const st = getMonthStats(p.id, m);
+        rows.push([
+          p.id, p.name, p.role, MONTHS[m], YEAR,
+          st.counts.Masuk, st.counts.Sakit, st.counts.Ijin, st.counts.Cuti, st.counts.Libur,
+          st.tupoksiIntiCount, st.tupoksiTambahanCount,
+          st.hours, st.status.label, st.status.colorName
+        ]);
+      });
+
+      downloadCSV(`SIKAT_Rekap_${MONTHS[m]}_${YEAR}.csv`, rows);
+      showToast(`CSV Rekap ${MONTHS[m]} ${YEAR} berhasil diunduh!`);
+    }
+
+    function exportDetailMonthCSV() {
+      const m = ui.month;
+      const totalDays = daysInMonth(m);
+      const rows = [[
+        'No Anggota', 'Nama', 'Jabatan', 'Tanggal', 'Hari',
+        'Status', 'Jam Kerja', 'Tupoksi Inti', 'Tupoksi Tambahan'
+      ]];
+
+      state.team.forEach(p => {
+        for (let d = 1; d <= totalDays; d++) {
+          const ds = makeDateStr(m, d);
+          const e = getEntry(p.id, ds);
+          const dow = getDayOfWeek(m, d);
+          rows.push([
+            p.id, p.name, p.role, ds, DAYS_ID[dow],
+            e.status || '', e.hours === '' ? 0 : e.hours, e.inti || '', e.tambahan || ''
+          ]);
+        }
+      });
+
+      downloadCSV(`SIKAT_Detail_Harian_${MONTHS[m]}_${YEAR}.csv`, rows);
+      showToast(`CSV Detail Harian ${MONTHS[m]} ${YEAR} berhasil diunduh!`);
+    }
+
+    function exportMatrixYearCSV() {
+      const rows = [['No', 'Nama', 'Jabatan', ...MONTHS.map(m => `${m} ${YEAR}`), 'Total 2027', 'Rata-rata/Bulan']];
+      state.team.forEach(p => {
+        const monthVals = [];
+        let total = 0;
+        for (let m = 0; m < 12; m++) {
+          const h = getMonthStats(p.id, m).hours;
+          monthVals.push(h);
+          total += h;
+        }
+        total = round2(total);
+        rows.push([p.id, p.name, p.role, ...monthVals, total, round2(total / 12)]);
+      });
+
+      downloadCSV(`SIKAT_Rekap_Tahunan_${YEAR}.csv`, rows);
+      showToast(`CSV Rekap Tahunan ${YEAR} berhasil diunduh!`);
+    }
+
+    function exportAllYearDetailCSV() {
+      const rows = [[
+        'No Anggota', 'Nama', 'Jabatan', 'Bulan', 'Tanggal', 'Hari',
+        'Status', 'Jam Kerja', 'Tupoksi Inti', 'Tupoksi Tambahan'
+      ]];
+      state.team.forEach(p => {
+        for (let m = 0; m < 12; m++) {
+          const totalDays = daysInMonth(m);
+          for (let d = 1; d <= totalDays; d++) {
+            const ds = makeDateStr(m, d);
+            const e = getEntry(p.id, ds);
+            const dow = getDayOfWeek(m, d);
+            rows.push([
+              p.id, p.name, p.role, MONTHS[m], ds, DAYS_ID[dow],
+              e.status || '', e.hours === '' ? 0 : e.hours, e.inti || '', e.tambahan || ''
+            ]);
+          }
+        }
+      });
+
+      downloadCSV(`SIKAT_Semua_Data_Harian_${YEAR}.csv`, rows);
+      showToast(`CSV Lengkap 365 Hari ${YEAR} berhasil diunduh!`);
+    }
+
+    // =========================================================
+    // CONFIRM MODAL, DROPDOWNS & TOAST
+    // =========================================================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      ui.confirmAction = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      ui.confirmAction = null;
+    }
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      const fn = ui.confirmAction;
+      closeConfirmModal();
+      if (typeof fn === 'function') fn();
+    });
+
+    function toggleExportMenu(e) {
+      e.stopPropagation();
+      closeQuickMenu();
+      document.getElementById('exportDropdown').classList.toggle('hidden');
+    }
+    function closeExportMenu() {
+      document.getElementById('exportDropdown').classList.add('hidden');
+    }
+
+    function toggleQuickMenu(e) {
+      e.stopPropagation();
+      closeExportMenu();
+      document.getElementById('quickDropdown').classList.toggle('hidden');
+    }
+    function closeQuickMenu() {
+      const el = document.getElementById('quickDropdown');
+      if (el) el.classList.add('hidden');
+    }
+
+    document.addEventListener('click', () => {
+      closeExportMenu();
+      closeQuickMenu();
+    });
+
+    // Close modals on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDayModal();
+        closeTeamModal();
+        closeConfirmModal();
+        closeExportMenu();
+        closeQuickMenu();
+      }
+    });
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        info: 'bg-teal-600 text-white border-teal-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+      };
+      const icon = type === 'error' ? '⚠️' : (type === 'info' ? '💡' : '✅');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto animate-pop flex items-center gap-2 px-4 py-2.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold max-w-xs sm:max-w-sm ${colors[type] || colors.success}`;
+      toast.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.25s, transform 0.25s';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================
+    // BOOTSTRAP
+    // =========================================================
+    loadState();
+    initMonthSelect();
+    switchView('daily');
+  </script>
+</body>
+</html>
