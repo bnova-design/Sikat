@@ -1159,23 +1159,37 @@
       const path = `${personId}/${dateStr}/${labelTag}-${stamp}-${safeBase}.${ext}`;
 
       setCloudIndicator('saving', 'Mengupload bukti...');
+      // Pastikan token login masih aktif sebelum upload ke Supabase Storage
+      const { data: sessData } = await sb.auth.getSession();
+      if (!sessData?.session) {
+        setCloudIndicator('error', 'Sesi habis');
+        throw new Error('Sesi login Anda sudah habis. Silakan keluar lalu login kembali menggunakan NIP.');
+      }
+
       const { error } = await sb.storage
         .from(BUKTI_BUCKET)
         .upload(path, uploadBody, {
           contentType,
-          upsert: false,
+          upsert: true,
           cacheControl: '31536000',
         });
 
       if (error) {
+        console.error('Supabase Storage upload error:', {
+          bucket: BUKTI_BUCKET,
+          path,
+          userId: sessData.session.user?.id,
+          email: sessData.session.user?.email,
+          error,
+        });
         setCloudIndicator('error', 'Upload gagal');
         const msg = String(error.message || '');
         const code = String(error.statusCode || error.status || '');
         if (/bucket.*not found/i.test(msg)) {
-          throw new Error('Bucket penyimpanan "sikat-bukti" belum dibuat di Supabase Storage. Jalankan SQL perbaikan Storage.');
+          throw new Error('Bucket "sikat-bukti" belum ada di Supabase Storage. Jalankan SQL pembuatan bucket & policy.');
         }
         if (/row-level security|permission|not authorized|violates/i.test(msg) || code === '403') {
-          throw new Error(`Upload ditolak Storage (${msg || '403'}). Jalankan SQL perbaikan Storage policy "sikat-bukti" di Supabase.`);
+          throw new Error(`Upload ditolak Storage (${msg || '403'}). Buka Supabase → SQL Editor lalu jalankan SQL policy "sikat_bukti_auth_insert" (bucket: ${BUKTI_BUCKET}).`);
         }
         throw new Error(`Upload gagal${code ? ` (${code})` : ''}: ${msg}`);
       }
