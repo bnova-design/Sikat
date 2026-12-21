@@ -626,27 +626,39 @@
         <!-- Tupoksi Inti (5+ Pekerjaan) -->
         <div class="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-emerald-900">📌 Tupoksi Inti (min. 5 pekerjaan)</span>
+            <span class="text-xs font-bold text-emerald-900">📌 Tupoksi Inti (bisa + / − baris)</span>
             <span id="dayModalIntiSubtotal" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full">0 jam</span>
           </div>
           <div id="dayModalIntiList" class="space-y-1.5"></div>
-          <button type="button" id="btnAddModalInti" onclick="addModalTaskRow('inti')"
-            class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-white hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-xl transition">
-            + Tambah Pekerjaan Inti
-          </button>
+          <div id="dayModalIntiControls" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btnRemoveModalInti" onclick="removeModalTaskRow('inti')"
+              class="text-[11px] font-bold text-rose-600 hover:text-rose-800 bg-white hover:bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-xl transition disabled:opacity-35 disabled:cursor-not-allowed">
+              − Kurangi Pekerjaan Inti
+            </button>
+            <button type="button" id="btnAddModalInti" onclick="addModalTaskRow('inti')"
+              class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-white hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-xl transition">
+              + Tambah Pekerjaan Inti
+            </button>
+          </div>
         </div>
 
         <!-- Tupoksi Tambahan (5+ Pekerjaan) -->
         <div class="bg-teal-50/45 border border-teal-200 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-teal-900">✨ Tupoksi Tambahan (min. 5 pekerjaan)</span>
+            <span class="text-xs font-bold text-teal-900">✨ Tupoksi Tambahan (bisa + / − baris)</span>
             <span id="dayModalTambahanSubtotal" class="text-[11px] font-bold bg-teal-100 text-teal-800 border border-teal-200 px-2.5 py-0.5 rounded-full">0 jam</span>
           </div>
           <div id="dayModalTambahanList" class="space-y-1.5"></div>
-          <button type="button" id="btnAddModalTambahan" onclick="addModalTaskRow('tambahan')"
-            class="text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 rounded-xl transition">
-            + Tambah Pekerjaan Tambahan
-          </button>
+          <div id="dayModalTambahanControls" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btnRemoveModalTambahan" onclick="removeModalTaskRow('tambahan')"
+              class="text-[11px] font-bold text-rose-600 hover:text-rose-800 bg-white hover:bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-xl transition disabled:opacity-35 disabled:cursor-not-allowed">
+              − Kurangi Pekerjaan Tambahan
+            </button>
+            <button type="button" id="btnAddModalTambahan" onclick="addModalTaskRow('tambahan')"
+              class="text-[11px] font-bold text-teal-700 hover:text-teal-900 bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 rounded-xl transition">
+              + Tambah Pekerjaan Tambahan
+            </button>
+          </div>
         </div>
 
         <!-- Bukti Dukung (Link e-Kinerja) -->
@@ -1003,7 +1015,8 @@
       const entry = getEntry(personId, dateStr);
       const items = parseTaskItems(entry[field]);
       const key = `${personId}|${dateStr}|${field}`;
-      const minRows = Math.max(MIN_TASK_ROWS, ui.extraTaskRows[key] || MIN_TASK_ROWS, items.length);
+      const savedRows = ui.extraTaskRows[key];
+      const minRows = Math.max(1, savedRows !== undefined ? savedRows : MIN_TASK_ROWS, items.length);
       while (items.length < minRows) {
         items.push({ text: '', hours: '', bukti: '' });
       }
@@ -2384,15 +2397,21 @@
                 </div>
               `;
               }).join('')}
-              <div class="flex items-center justify-between pt-0.5">
+              <div class="flex items-center justify-between gap-1 pt-0.5">
                 <span id="sub-${field}-${ds}" class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${subBadgeCls}">
                   Subtotal: ${fmtNum(subtotal)} j
                 </span>
                 ${editable ? `
-                  <button type="button" onclick="addInlineTaskRow('${ds}', '${field}')"
-                    class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border transition ${addBtnCls}">
-                    + Tambah
-                  </button>
+                  <div class="flex items-center gap-1">
+                    <button type="button" ${items.length <= 1 ? 'disabled' : ''} onclick="removeInlineTaskRow('${ds}', '${field}')" title="Kurangi 1 baris pekerjaan"
+                      class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition disabled:opacity-35 disabled:cursor-not-allowed">
+                      − Kurang
+                    </button>
+                    <button type="button" onclick="addInlineTaskRow('${ds}', '${field}')" title="Tambah 1 baris pekerjaan"
+                      class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border transition ${addBtnCls}">
+                      + Tambah
+                    </button>
+                  </div>
                 ` : ''}
               </div>
             </div>
@@ -2582,6 +2601,52 @@
       const currentCount = getPaddedTaskItems(ui.personId, dateStr, field).length;
       ui.extraTaskRows[key] = currentCount + 1;
       renderDailyTable();
+    }
+
+    function removeInlineTaskRow(dateStr, field) {
+      if (!canEditPerson(ui.personId)) return;
+      const key = `${ui.personId}|${dateStr}|${field}`;
+      const items = getPaddedTaskItems(ui.personId, dateStr, field);
+      if (items.length <= 1) return;
+
+      const lastItem = items[items.length - 1];
+      const hasContent = Boolean(String(lastItem.text || '').trim())
+        || (lastItem.hours !== '' && Number(lastItem.hours) > 0)
+        || Boolean(String(lastItem.bukti || '').trim());
+
+      const doRemove = () => {
+        const cur = getEntry(ui.personId, dateStr);
+        items.pop();
+        ui.extraTaskRows[key] = Math.max(1, items.length);
+
+        if (hasContent) {
+          const patch = {};
+          patch[field] = serializeTaskItems(items);
+          const nextInti = (field === 'inti') ? patch.inti : cur.inti;
+          const nextTamb = (field === 'tambahan') ? patch.tambahan : cur.tambahan;
+          const anyTaskHrs = hasAnyTaskHours({ inti: nextInti, tambahan: nextTamb });
+          if (lastItem.hours !== '' && Number(lastItem.hours) > 0) {
+            patch.hours = anyTaskHrs
+              ? round2(sumTaskHours(nextInti) + sumTaskHours(nextTamb))
+              : '';
+          }
+          setEntry(ui.personId, dateStr, patch, { immediate: true });
+        }
+        renderPersonPicker();
+        renderPersonHero();
+        renderDailyTable();
+      };
+
+      if (hasContent) {
+        const label = field === 'inti' ? 'Tupoksi Inti' : 'Tupoksi Tambahan';
+        openConfirmModal(
+          `Kurangi Baris ${label}?`,
+          `Baris terakhir (#${items.length}) sudah berisi data. Yakin ingin menghapus baris tersebut?`,
+          doRemove
+        );
+      } else {
+        doRemove();
+      }
     }
 
     function confirmClearSingleDay(dateStr) {
@@ -3101,18 +3166,16 @@
       }
 
       const editable = canEditPerson(ui.personId);
-      ui.modalIntiItems = parseTaskItems(entry.inti);
-      while (ui.modalIntiItems.length < MIN_TASK_ROWS) ui.modalIntiItems.push({ text: '', hours: '' });
-      ui.modalTambahanItems = parseTaskItems(entry.tambahan);
-      while (ui.modalTambahanItems.length < MIN_TASK_ROWS) ui.modalTambahanItems.push({ text: '', hours: '' });
+      ui.modalIntiItems = getPaddedTaskItems(ui.personId, dateStr, 'inti').map(it => ({ ...it }));
+      ui.modalTambahanItems = getPaddedTaskItems(ui.personId, dateStr, 'tambahan').map(it => ({ ...it }));
 
       document.getElementById('dayModalHours').value = entry.hours === '' ? '' : entry.hours;
       document.getElementById('dayModalHours').disabled = !editable;
       document.getElementById('btnModalHoursMinus').disabled = !editable;
       document.getElementById('btnModalHoursPlus').disabled = !editable;
       document.getElementById('dayModalHourPresets').classList.toggle('hidden', !editable);
-      document.getElementById('btnAddModalInti').classList.toggle('hidden', !editable);
-      document.getElementById('btnAddModalTambahan').classList.toggle('hidden', !editable);
+      document.getElementById('dayModalIntiControls').classList.toggle('hidden', !editable);
+      document.getElementById('dayModalTambahanControls').classList.toggle('hidden', !editable);
       document.getElementById('dayModalBukti').value = entry.bukti_dukung || '';
       document.getElementById('dayModalBukti').disabled = !editable;
       document.getElementById('lblModalBuktiCam').classList.toggle('hidden', !editable);
@@ -3189,12 +3252,14 @@
         </div>
       `;
       }).join('');
+      const remBtn = document.getElementById(isInti ? 'btnRemoveModalInti' : 'btnRemoveModalTambahan');
+      if (remBtn) remBtn.disabled = items.length <= 1;
     }
 
     function handleModalTaskInput(field, idx, prop, value) {
       if (!canEditPerson(ui.personId)) return;
       const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
-      while (items.length <= idx) items.push({ text: '', hours: '' });
+      while (items.length <= idx) items.push({ text: '', hours: '', bukti: '' });
       items[idx][prop] = (prop === 'hours') ? normalizeTaskHour(value) : value;
       updateModalHourTotals(prop === 'hours');
     }
@@ -3202,8 +3267,42 @@
     function addModalTaskRow(field) {
       if (!canEditPerson(ui.personId)) return;
       const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
-      items.push({ text: '', hours: '' });
+      items.push({ text: '', hours: '', bukti: '' });
+      if (ui.modalDateStr) {
+        ui.extraTaskRows[`${ui.personId}|${ui.modalDateStr}|${field}`] = items.length;
+      }
       renderModalTaskList(field);
+    }
+
+    function removeModalTaskRow(field) {
+      if (!canEditPerson(ui.personId)) return;
+      const items = (field === 'inti') ? ui.modalIntiItems : ui.modalTambahanItems;
+      if (items.length <= 1) return;
+
+      const lastItem = items[items.length - 1];
+      const hasContent = Boolean(String(lastItem.text || '').trim())
+        || (lastItem.hours !== '' && Number(lastItem.hours) > 0)
+        || Boolean(String(lastItem.bukti || '').trim());
+
+      const doRemove = () => {
+        items.pop();
+        if (ui.modalDateStr) {
+          ui.extraTaskRows[`${ui.personId}|${ui.modalDateStr}|${field}`] = Math.max(1, items.length);
+        }
+        renderModalTaskList(field);
+        updateModalHourTotals(Boolean(lastItem.hours !== '' && Number(lastItem.hours) > 0));
+      };
+
+      if (hasContent) {
+        const label = field === 'inti' ? 'Tupoksi Inti' : 'Tupoksi Tambahan';
+        openConfirmModal(
+          `Kurangi Baris ${label}?`,
+          `Baris terakhir (#${items.length}) sudah berisi data. Yakin ingin menghapus baris tersebut?`,
+          doRemove
+        );
+      } else {
+        doRemove();
+      }
     }
 
     function updateModalHourTotals(forceAuto = false) {
